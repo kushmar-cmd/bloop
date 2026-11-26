@@ -216,6 +216,18 @@ textarea.field{ min-height:220px; resize:vertical; }
 .overlay .card{ width:min(440px,100%); text-align:center; }
 .bigstars{ font-size:2.6rem; letter-spacing:6px; }
 .wordlist{ display:grid; gap:8px; }
+.duo{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.duo .btn{ font-size:.98rem; padding-inline:.6em; }
+.lessonrow{ display:flex; align-items:center; gap:10px; background:var(--surface); border:2.5px solid var(--edge); border-radius:18px; box-shadow:3px 3px 0 var(--drop); padding:8px 8px 8px 10px; }
+.lessonrow.open{ background:var(--sun-soft); }
+.lessonrow .go{ flex:1; min-width:0; display:flex; align-items:center; gap:12px; background:none; border:0; padding:4px; text-align:start; cursor:pointer; font:inherit; color:inherit; }
+.lessonrow .em{ font-size:2rem; flex:none; }
+.lessonrow .t1{ font-weight:700; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lessonrow .t2{ font-family:var(--en); direction:ltr; unicode-bidi:isolate; font-size:.88rem; color:var(--ink-soft); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lessonrow .t3{ font-size:.85rem; color:var(--ink-soft); }
+.lessonrow .icon-btn{ width:42px; height:42px; font-size:1.05rem; box-shadow:2px 2px 0 var(--drop); flex:none; }
+.badge{ display:inline-block; font-size:.78rem; font-weight:600; padding:.1em .55em; border-radius:999px; border:1.5px solid var(--edge); background:var(--mint-soft); margin-inline-start:4px; }
+.badge.now{ background:var(--sun); color:var(--on-bright); }
 .wordrow{ display:flex; align-items:center; gap:10px; background:var(--surface); border:2px solid var(--edge); border-radius:14px; padding:8px 10px; }
 .wordrow .w-en{ font-family:var(--en); font-weight:600; direction:ltr; }
 .wordrow .grow{ flex:1; min-width:0; }
@@ -256,9 +268,32 @@ const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: r
 
 /* ================= storage ================= */
 const STORE = "bloop.v1";
-function defaults() { return { name: "", grade: "g79", length: "normal", comfort: false, xp: 0, streak: { last: "", count: 0 }, bank: {}, current: null }; }
+const LIB_MAX = 60;
+function defaults() { return { name: "", grade: "g79", length: "normal", comfort: false, xp: 0, streak: { last: "", count: 0 }, bank: {}, library: [], currentId: null, current: null }; }
 let S = (() => { try { const raw = localStorage.getItem(STORE); if (raw) return Object.assign(defaults(), JSON.parse(raw)); } catch (e) {} return defaults(); })();
-function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+(function initLibrary() {
+  if (!Array.isArray(S.library)) S.library = [];
+  // older versions kept a single lesson in S.current: move it into the library
+  if (S.current && !S.current.id) { S.current.id = "l" + (S.current.created || Date.now()); S.current.played = S.current.created || Date.now(); S.library.unshift(S.current); S.currentId = S.current.id; }
+  S.current = S.library.find(x => x.id === S.currentId) || null;
+  if (!S.current) S.currentId = null;
+})();
+/* oldest lesson to drop when space runs out: finished ones first, never the open one */
+function oldestLesson() {
+  const pool = S.library.filter(x => x !== S.current);
+  const byAge = (a, b) => (a.played || a.created || 0) - (b.played || b.created || 0);
+  return pool.filter(x => x.finished).sort(byAge)[0] || pool.sort(byAge)[0] || null;
+}
+function save() {
+  const data = () => JSON.stringify({ ...S, current: undefined });
+  try { localStorage.setItem(STORE, data()); return true; } catch (e) {}
+  for (let i = 0; i < 60; i++) { // storage full: drop old lessons one by one and retry
+    const old = oldestLesson(); if (!old) break;
+    S.library.splice(S.library.indexOf(old), 1);
+    try { localStorage.setItem(STORE, data()); return true; } catch (e) {}
+  }
+  return false;
+}
 document.body.classList.toggle("comfort", !!S.comfort);
 
 /* ================= config ================= */
@@ -601,9 +636,14 @@ const DEMO = {
 /* ================= lesson state ================= */
 function newLesson(L, text, isDemo) {
   const path = LENGTHS[S.length].path.filter(id => available(id, L));
-  S.current = { L: { ...L, text }, progress: {}, found: [], path, grade: S.grade, finished: false, demo: !!isDemo, created: Date.now() };
+  const now = Date.now();
+  const rec = { id: "l" + now.toString(36) + Math.random().toString(36).slice(2, 6), L: { ...L, text }, progress: {}, found: [], path, grade: S.grade, finished: false, demo: !!isDemo, created: now, played: now };
+  S.library.unshift(rec);
+  S.current = rec; S.currentId = rec.id;
+  while (S.library.length > LIB_MAX) { const old = oldestLesson(); if (!old) break; S.library.splice(S.library.indexOf(old), 1); }
   save();
 }
+function openLesson(rec) { S.current = rec; S.currentId = rec.id; rec.played = Date.now(); save(); }
 function scrambleWords(L) { return L.vocab.filter(v => /^[A-Za-z]{3,10}$/.test(v.word)); }
 function available(id, L) {
   switch (id) {
@@ -622,6 +662,7 @@ function complete(id, stars) {
   const C = S.current; if (!C) return;
   const prev = C.progress[id] || 0;
   if (stars > prev) { S.xp += (stars - prev) * 10; C.progress[id] = stars; }
+  C.played = Date.now();
   save();
   const pathDone = C.path.every(p => C.progress[p] > 0);
   if (pathDone && !C.finished) { finishLesson(); return; }
@@ -720,13 +761,17 @@ SCREENS.home = () => {
       </div></div>
       <label class="toggle"><input type="checkbox" id="comfortIn" ${S.comfort ? "checked" : ""}> קריאה נוחה: אותיות גדולות ויותר רווח בין מילים</label>
     </div>
-    <button class="btn block" id="bBank">📚 המילים שלי (${bankN})</button>
+    <div class="duo">
+      <button class="btn" id="bLib">🗂️ המשימות שלי (${S.library.length})</button>
+      <button class="btn" id="bBank">📚 המילים שלי (${bankN})</button>
+    </div>
   </div>`;
   $("#bCam").onclick = () => $("#camIn").click();
   $("#bFile").onclick = () => $("#fileIn").click();
   $("#bPaste").onclick = () => go("confirm", { text: "", paste: true });
-  $("#bDemo").onclick = () => { newLesson(DEMO, DEMO_TEXT, true); go("map"); };
+  $("#bDemo").onclick = () => { const d = S.library.find(x => x.demo); if (d) openLesson(d); else newLesson(DEMO, DEMO_TEXT, true); go("map"); };
   $("#bBank").onclick = () => go("bank");
+  $("#bLib").onclick = () => go("library");
   const r = $("#resume"); if (r) r.onclick = () => go("map");
   $("#nameIn").oninput = e => { S.name = e.target.value.trim(); save(); };
   const ci = $("#codeIn"); if (ci) ci.oninput = e => { S.code = e.target.value.trim(); save(); };
@@ -1293,9 +1338,54 @@ SCREENS.finish = () => {
   </div>`;
   $$("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
   const fb = $("#fBonus"); if (fb) fb.onclick = () => go("map");
-  $("#fNew").onclick = () => { S.current = null; save(); go("home"); };
+  $("#fNew").onclick = () => { S.current = null; S.currentId = null; save(); go("home"); };
   $("#fHome").onclick = () => go("home");
   confetti();
+};
+
+/* ---------- lesson library ---------- */
+function daysAgo(t) {
+  if (!t) return "";
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const d = new Date(t); d.setHours(0, 0, 0, 0);
+  const n = Math.round((d0 - d) / 864e5);
+  return n <= 0 ? "היום" : n === 1 ? "אתמול" : n < 7 ? `לפני ${n} ימים` : n < 14 ? "לפני שבוע" : new Date(t).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" });
+}
+SCREENS.library = () => {
+  const list = [...S.library].sort((a, b) => (b.played || b.created || 0) - (a.played || a.created || 0));
+  app.innerHTML = `<div class="stack">
+    <div class="topbar"><button class="btn icon-btn" id="bHome" aria-label="למסך הבית">🏠</button><div class="ttl">🗂️ המשימות שלי</div><span class="stat">${list.length}</span></div>
+    ${list.length ? say("כל משימה נשמרת כאן. אפשר לחזור לכל אחת ולשחק שוב בכל תחנה, ואפשר לשפר כוכבים.", "happy", 46) : say("עוד אין כאן משימות. צלמו טקסט ראשון, והוא יחכה לכם כאן.", "happy", 56)}
+    <div class="wordlist">${list.map(r => {
+      const done = r.path.filter(p => r.progress[p]).length;
+      const stars = r.path.reduce((a, p) => a + (r.progress[p] || 0), 0);
+      return `<div class="lessonrow ${r === S.current ? "open" : ""}">
+        <button class="go" data-open="${esc(r.id)}">
+          <span class="em" aria-hidden="true">${esc(r.L.emoji)}</span>
+          <span style="min-width:0;flex:1">
+            <span class="t1">${esc(r.L.title_he)}${r.finished ? `<span class="badge">🏆 הושלמה</span>` : ""}${r === S.current ? `<span class="badge now">פתוחה</span>` : ""}</span>
+            <span class="t2">${esc(r.L.title_en)}</span>
+            <span class="t3">${done}/${r.path.length} תחנות · ⭐ ${stars} · ${daysAgo(r.played || r.created)}</span>
+          </span>
+        </button>
+        <button class="btn icon-btn" data-del="${esc(r.id)}" aria-label="מחיקת ${esc(r.L.title_he)}">🗑️</button>
+      </div>`;
+    }).join("")}</div>
+  </div>`;
+  $("#bHome").onclick = () => go("home");
+  $$("[data-open]").forEach(b => b.onclick = () => { const r = S.library.find(x => x.id === b.dataset.open); if (r) { openLesson(r); go("map"); } });
+  $$("[data-del]").forEach(b => b.onclick = () => {
+    const r = S.library.find(x => x.id === b.dataset.del); if (!r) return;
+    overlay(`<div class="stack">${say(`למחוק את המשימה <strong>${esc(r.L.title_he)}</strong>? המילים שלה נשארות ב"המילים שלי".`, "think", 50)}
+      <button class="btn block" id="oKeep">לא, להשאיר</button><button class="btn primary block" id="oDel">כן, למחוק 🗑️</button></div>`, el => {
+      $("#oKeep", el).onclick = closeOverlay;
+      $("#oDel", el).onclick = () => {
+        S.library.splice(S.library.indexOf(r), 1);
+        if (S.current === r) { S.current = null; S.currentId = null; }
+        save(); closeOverlay(); render();
+      };
+    });
+  });
 };
 
 /* ---------- word bank ---------- */

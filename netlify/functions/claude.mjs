@@ -1,6 +1,7 @@
 // Bloop: talks to Claude through Netlify AI Gateway (no Anthropic API key needed).
 // The Gateway injects ANTHROPIC_API_KEY + ANTHROPIC_BASE_URL at runtime on credit-based plans.
-// Required env var (scope: Functions): ACCESS_CODE  — the code the child types once in the app.
+// Required env var (scope: Functions): ACCESS_CODE — one or more codes separated by commas
+// (e.g. "code1,code2"); each user types their own code once in the app.
 // Optional env var: BLOOP_MODEL — a model id to try first.
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -19,7 +20,8 @@ const fail = (status, error) =>
   new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 export default async (req) => {
-  const codeSet = !!env("ACCESS_CODE");
+  const codes = String(env("ACCESS_CODE") || "").split(",").map((c) => c.trim()).filter(Boolean);
+  const codeSet = codes.length > 0;
   const gatewayOn = !!(env("ANTHROPIC_BASE_URL") || env("ANTHROPIC_API_KEY"));
 
   // Health check: open /api/claude in a browser. Costs nothing.
@@ -30,7 +32,8 @@ export default async (req) => {
   }
   if (req.method !== "POST") return fail(405, "method_not_allowed");
   if (!codeSet) return fail(500, "access_code_not_set");           // fail closed: never spend credits without a code
-  if ((req.headers.get("x-app-code") || "") !== env("ACCESS_CODE")) return fail(401, "bad_code");
+  const given = (req.headers.get("x-app-code") || "").trim();
+  if (!given || !codes.includes(given)) return fail(401, "bad_code");
   if (!gatewayOn) return fail(503, "gateway_inactive");
 
   const raw = await req.text();

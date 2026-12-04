@@ -259,6 +259,58 @@ button.stat{ cursor:pointer; font-family:inherit; color:inherit; }
 .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .pin{ font-size:1.6rem; letter-spacing:.45em; text-align:center; direction:ltr; }
 .lvl{ font-size:.95rem; flex:none; }
+/* sentences, translation, easier text, recording */
+.reader .sent{ border-radius:6px; transition:background .2s; }
+.reader .sent.reading{ background:var(--sun-soft); }
+.reader.trmode .sent{ cursor:pointer; text-decoration:underline dotted var(--ink-soft); text-underline-offset:6px; }
+.reader .sent.on{ background:var(--violet-soft); }
+.trbox{ display:flex; gap:10px; align-items:center; direction:rtl; text-align:right; font-family:var(--he); font-size:1.05rem; line-height:1.5; letter-spacing:0; word-spacing:0; background:var(--violet-soft); border:2px solid var(--edge); border-radius:14px; padding:8px 12px; margin:-4px 0 14px; }
+.trbox .icon-btn{ width:40px; height:40px; font-size:1rem; box-shadow:2px 2px 0 var(--drop); flex:none; }
+.btn.on{ background:var(--sun); color:var(--on-bright); }
+.btn.rec-on{ background:var(--coral); color:#fff; }
+.xrow{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.xchip{ padding:.25em .7em; border-radius:999px; border:1.5px solid var(--edge); background:var(--surface); font-size:.86rem; }
+.xchip.ok{ background:var(--mint-soft); }
+.xchip.err{ background:var(--coral-soft); }
+audio{ width:100%; }
+.toast{ position:fixed; left:0; right:0; margin-inline:auto; width:max-content; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateY(160%); max-width:min(92vw,520px); background:var(--ink); color:var(--bg); padding:11px 16px; border-radius:14px; font-weight:600; z-index:70; box-shadow:4px 4px 0 var(--drop); transition:transform .25s; text-align:center; }
+.toast.show{ transform:translateY(0); }
+/* home grid, hub cards */
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.grid2 .btn{ font-size:.98rem; padding-inline:.6em; }
+.hubcard{ display:flex; align-items:center; gap:14px; width:100%; text-align:start; cursor:pointer; }
+.hubcard .big{ font-size:2.2rem; line-height:1; flex:none; }
+.hubcard:disabled{ opacity:.55; cursor:default; }
+.boss-card{ background:#2E9E8F; color:#fff; }
+.goalrow{ display:flex; align-items:center; gap:8px; font-weight:600; font-size:.95rem; }
+.gdots{ display:inline-flex; gap:4px; }
+.dot{ width:12px; height:12px; border-radius:50%; border:2px solid var(--edge); background:var(--surface); }
+.dot.on{ background:var(--mint); }
+/* word rain */
+.hud{ display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:1.1rem; }
+.rainbox{ position:relative; height:min(48vh,380px); border:2.5px solid var(--edge); border-radius:20px; overflow:hidden;
+  background:linear-gradient(var(--violet-soft), var(--surface) 70%); box-shadow:4px 4px 0 var(--drop); }
+.rainbox::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:10px; background:var(--mint); border-top:2.5px solid var(--edge); }
+.drop{ position:absolute; top:0; left:0; padding:8px 14px; border-radius:16px; background:var(--surface); border:2.5px solid var(--edge); box-shadow:3px 3px 0 var(--drop);
+  font-family:var(--en); font-weight:700; font-size:1.25rem; white-space:nowrap; direction:ltr; will-change:transform; }
+.drop.hit{ background:var(--mint); color:#fff; }
+.drop.miss{ background:var(--coral-soft); }
+.rainopts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.rainopts .btn{ min-height:56px; font-size:1.05rem; }
+/* boss */
+.boss-stage{ display:grid; justify-items:center; gap:6px; text-align:center; }
+.hp{ height:16px; width:100%; border-radius:999px; border:2px solid var(--edge); background:var(--surface); overflow:hidden; }
+.hp > i{ display:block; height:100%; background:var(--coral); transition:width .35s ease; }
+.hearts{ font-size:1.3rem; letter-spacing:2px; }
+.hurt{ animation:shake .45s; }
+/* garden */
+.garden{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:12px 8px; border:2.5px solid var(--edge); border-radius:22px;
+  background:linear-gradient(var(--surface) 0 0) padding-box, var(--mint-soft); background:var(--mint-soft); box-shadow:4px 4px 0 var(--drop); }
+.plant{ position:relative; display:grid; justify-items:center; gap:0; background:none; border:0; padding:4px 0; cursor:pointer; border-radius:12px; }
+.plant:hover{ background:var(--surface); }
+.plant .pl{ font-family:var(--en); font-size:.8rem; font-weight:600; direction:ltr; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.plant .thirst{ position:absolute; top:2px; inset-inline-start:6px; font-size:.95rem; }
+@media (max-width:420px){ .garden{ grid-template-columns:repeat(3,1fr); } }
 .wordrow{ display:flex; align-items:center; gap:10px; background:var(--surface); border:2px solid var(--edge); border-radius:14px; padding:8px 10px; }
 .wordrow .w-en{ font-family:var(--en); font-weight:600; direction:ltr; }
 .wordrow .grow{ flex:1; min-width:0; }
@@ -304,7 +356,8 @@ const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: r
 const STORE = "bloop.v1";
 const LIB_MAX = 60;
 function defaults() { return { name: "", grade: "g79", length: "normal", comfort: false, xp: 0, spent: 0, streak: { last: "", count: 0, best: 0 }, bank: {}, library: [], currentId: null, current: null,
-  wardrobe: { owned: [], equip: { color: "violet", hat: "none", acc: "none" } }, log: {}, parentPin: "", reviewDone: "" }; }
+  wardrobe: { owned: [], equip: { color: "violet", hat: "none", acc: "none" } }, log: {}, parentPin: "", reviewDone: "",
+  stats: {}, badges: {}, goal: 0 }; }
 let S = (() => { try { const raw = localStorage.getItem(STORE); if (raw) return Object.assign(defaults(), JSON.parse(raw)); } catch (e) {} return defaults(); })();
 (function initLibrary() {
   if (!Array.isArray(S.library)) S.library = [];
@@ -325,6 +378,13 @@ let S = (() => { try { const raw = localStorage.getItem(STORE); if (raw) return 
   // words saved by older versions join the daily review from today
   Object.values(S.bank).forEach(w => { if (!w.box) { w.box = 1; w.due = t; } w.right = w.right || 0; w.wrong = w.wrong || 0; });
   const cut = dayStr(-120); Object.keys(S.log).forEach(k => { if (k < cut) delete S.log[k]; });
+  S.stats = Object.assign({ recordings: 0, caught: 0, rainBest: 0, rainGames: 0, bossWins: 0, bossWeek: "", goalWeeks: {}, reviewsDone: 0, storyRead: 0 }, S.stats || {});
+  if (!S.badges || typeof S.badges !== "object") S.badges = {};
+  if (typeof S.stats.lessonsDone !== "number") S.stats.lessonsDone = S.library.filter(r => r.finished).length;
+  if (typeof S.stats.spoken !== "number") S.stats.spoken = 0;
+  if (typeof S.goal !== "number") S.goal = 0;
+  // a request that was running when the page closed did not finish: allow a retry
+  S.library.forEach(r => { if (r.x) for (const k in r.x) if (r.x[k] === "load") r.x[k] = "err"; });
 })();
 /* oldest lesson to drop when space runs out: finished ones first, never the open one */
 function oldestLesson() {
@@ -344,6 +404,58 @@ function save() {
 }
 document.body.classList.toggle("comfort", !!S.comfort);
 
+/* ================= text: paragraphs and sentences ================= */
+function splitParas(text) {
+  let paras = String(text || "").split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  if (paras.length === 1 && /\n/.test(paras[0])) paras = paras[0].split(/\n/).map(s => s.trim()).filter(Boolean);
+  return paras.map(p => p.replace(/\s*\n\s*/g, " "));
+}
+function splitSents(p) { // cut after . ! ? (and closing quotes) when the next word starts a new sentence
+  const out = []; let cur = "";
+  for (let k = 0; k < p.length; k++) {
+    cur += p[k];
+    if (/[.!?]/.test(p[k])) {
+      let j = k + 1;
+      while (j < p.length && /["'’”)\]]/.test(p[j])) { cur += p[j]; j++; }
+      let m = j; while (m < p.length && /\s/.test(p[m])) m++;
+      if ((j >= p.length || /\s/.test(p[j])) && /[A-Za-z0-9]/.test(cur) && !(m < p.length && /[a-z]/.test(p[m]))) { out.push(cur.trim()); cur = ""; }
+      k = j - 1;
+    }
+  }
+  if (cur.trim()) { if (out.length && !/[A-Za-z0-9]/.test(cur)) out[out.length - 1] += " " + cur.trim(); else out.push(cur.trim()); }
+  return out.length ? out : [p];
+}
+function segment(text) {
+  const paras = splitParas(text); let i = 0;
+  return paras.map((p, pi) => ({ title: pi === 0 && paras.length > 1 && p.length < 80 && !/[.!?]$/.test(p), sents: splitSents(p).map(t => ({ i: i++, t })) }));
+}
+
+/* ================= small UI helpers ================= */
+let toastT = null;
+function toast(msg, ms = 2800) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms);
+}
+let stopFns = []; // cleanup for games, microphones and animations when leaving a screen
+function runStops() { stopFns.splice(0).forEach(f => { try { f(); } catch (e) {} }); }
+
+/* ================= recordings (kept on this device, in IndexedDB) ================= */
+const recDB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    try { const r = indexedDB.open("bloop-rec", 1); r.onupgradeneeded = () => r.result.createObjectStore("recs", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction("recs", mode); const req = fn(t.objectStore("recs")); t.oncomplete = () => res(req ? req.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+  return { put: r => tx("readwrite", st => st.put(r)), all: () => tx("readonly", st => st.getAll()), del: id => tx("readwrite", st => st.delete(id)) };
+})();
+async function saveRecording(r) {
+  await recDB.put({ id: "r" + Date.now(), at: Date.now(), date: today(), ...r });
+  const all = (await recDB.all()).sort((a, b) => b.at - a.at);
+  for (const old of all.slice(12)) await recDB.del(old.id); // keep the 12 newest
+}
+
 /* ================= activity, streak, stars ================= */
 function logDay() { const t = today(); return S.log[t] || (S.log[t] = { secs: 0, stations: 0, reviews: 0, lessons: 0, words: 0 }); }
 function bumpLog(k, n = 1) { const d = logDay(); d[k] = (d[k] || 0) + n; }
@@ -353,10 +465,69 @@ function touchStreak() {
   S.streak.best = Math.max(S.streak.best || 0, S.streak.count);
 }
 const balance = () => Math.max(0, (S.xp || 0) - (S.spent || 0));
+const weekId = () => dayStr(-new Date().getDay()); // weeks start on Sunday
+const bossOpen = () => new Date().getDay() >= 4;    // Thursday to Saturday
 /* learning time: counted in 15-second steps while the page is visible and someone touched it in the last minute */
 let lastAct = Date.now();
 ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
-setInterval(() => { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { bumpLog("secs", 15); save(); } }, 15000);
+setInterval(() => { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { bumpLog("secs", 15); save(); checkGoal(); } }, 15000);
+
+/* ================= badges and the weekly goal ================= */
+const BADGES = [
+  { id: "first", icon: "🚀", name: "יוצאים לדרך", how: "מסיימים משימה ראשונה", ok: () => S.stats.lessonsDone >= 1 },
+  { id: "lessons5", icon: "📚", name: "תולעת ספרים", how: "מסיימים 5 משימות", ok: () => S.stats.lessonsDone >= 5 },
+  { id: "lessons10", icon: "🏛️", name: "ספרייה מהלכת", how: "מסיימים 10 משימות", ok: () => S.stats.lessonsDone >= 10 },
+  { id: "perfect", icon: "🌟", name: "מושלם", how: "3 כוכבים בכל התחנות של משימה", ok: () => S.library.some(r => r.finished && r.path.every(p => r.progress[p] === 3)) },
+  { id: "words25", icon: "🔤", name: "אוספי מילים", how: "25 מילים בבנק", ok: () => Object.keys(S.bank).length >= 25 },
+  { id: "words100", icon: "💯", name: "מאה מילים!", how: "100 מילים בבנק", ok: () => Object.keys(S.bank).length >= 100 },
+  { id: "trees10", icon: "🌳", name: "יער קטן", how: "10 עצים בגן של בלופ", ok: () => Object.values(S.bank).filter(w => (w.box || 1) >= 5).length >= 10 },
+  { id: "streak3", icon: "🔥", name: "שלושה ברצף", how: "3 ימים ברצף", ok: () => (S.streak.best || 0) >= 3 },
+  { id: "streak7", icon: "☄️", name: "שבוע של אש", how: "7 ימים ברצף", ok: () => (S.streak.best || 0) >= 7 },
+  { id: "streak30", icon: "🌋", name: "חודש של אש", how: "30 ימים ברצף", ok: () => (S.streak.best || 0) >= 30 },
+  { id: "review10", icon: "🧠", name: "מוח מתאמן", how: "10 חזרות יומיות", ok: () => S.stats.reviewsDone >= 10 },
+  { id: "goal1", icon: "🎯", name: "עמדתם ביעד", how: "עומדים ביעד השבועי", ok: () => Object.keys(S.stats.goalWeeks).length >= 1 },
+  { id: "rain30", icon: "🌧️", name: "תופסי גשם", how: "30 נקודות בגשם מילים", ok: () => S.stats.rainBest >= 30 },
+  { id: "boss1", icon: "👾", name: "מנצחי הבוס", how: "מנצחים את הבוס של השבוע", ok: () => S.stats.bossWins >= 1 },
+  { id: "boss4", icon: "🛡️", name: "אבירי השבוע", how: "4 ניצחונות על הבוס", ok: () => S.stats.bossWins >= 4 },
+  { id: "catch5", icon: "🎣", name: "דייגי מילים", how: "תופסים 5 מילים בעולם", ok: () => S.stats.caught >= 5 },
+  { id: "reader", icon: "🎙️", name: "קול הקריאה", how: "מקליטים את עצמכם קוראים", ok: () => S.stats.recordings >= 1 },
+  { id: "speaker", icon: "🗣️", name: "מבטא של אלופים", how: "10 מילים נכונות בתחנת ההגייה", ok: () => S.stats.spoken >= 10 },
+  { id: "stories", icon: "📜", name: "קוראי סיפורים", how: "קוראים 3 סיפורי המשך", ok: () => S.stats.storyRead >= 3 },
+  { id: "dresser", icon: "👕", name: "מעצבי אופנה", how: "קונים 3 פריטים לבלופ", ok: () => S.wardrobe.owned.filter(x => !BOSS_PRIZES.some(([c, id]) => c + ":" + id === x)).length >= 3 },
+];
+let badgeQueue = [];
+function checkBadges() {
+  const fresh = BADGES.filter(b => { try { return !S.badges[b.id] && b.ok(); } catch (e) { return false; } });
+  if (!fresh.length) return;
+  fresh.forEach(b => { S.badges[b.id] = today(); }); S.xp += 10 * fresh.length; save();
+  const wasIdle = !badgeQueue.length; badgeQueue.push(...fresh);
+  const showNext = () => { const b = badgeQueue[0]; if (!b) return; toast(`🏅 תג חדש: ${b.icon} ${b.name} (+10 ⭐)`, 3000); setTimeout(() => { badgeQueue.shift(); showNext(); }, 3200); };
+  if (wasIdle) setTimeout(showNext, 400);
+}
+function weekDays() { const dow = new Date().getDay(); return Array.from({ length: dow + 1 }, (_, k) => dayStr(k - dow)); }
+function activeDay(ds) { const d = S.log[ds]; return !!d && ((d.secs || 0) >= 60 || (d.stations || 0) > 0 || (d.reviews || 0) > 0); }
+function goalProgress() { return weekDays().filter(activeDay).length; }
+function checkGoal() {
+  if (!S.goal || S.stats.goalWeeks[weekId()]) return;
+  if (goalProgress() >= S.goal) { S.stats.goalWeeks[weekId()] = true; S.xp += 30; save(); toast("🎯 עמדתם ביעד השבועי! +30 ⭐", 3200); checkBadges(); }
+}
+function goalLine() {
+  const n = goalProgress(), g = S.goal, done = !!S.stats.goalWeeks[weekId()];
+  return `<button class="goalrow" id="goalLine" style="background:none;border:0;padding:0;cursor:pointer;color:inherit">🎯 יעד השבוע: <span class="gdots" aria-hidden="true">${Array.from({ length: g }, (_, k) => `<span class="dot ${k < n ? "on" : ""}"></span>`).join("")}</span> ${Math.min(n, g)}/${g} ימים${done ? " ✅" : ""}</button>`;
+}
+const CATCH_WHERE = [["🎵", "בשיר"], ["🎮", "במשחק"], ["📺", "בסרטון או בסדרה"], ["🪧", "בשלט או בכתובת"], ["🗣️", "בשיחה"], ["✨", "במקום אחר"]];
+function catchWord(w, after) {
+  overlay(`<div class="stack">${say(`איפה פגשתם את <strong class="en">${esc(w.word)}</strong>?`, "cheer", 50)}
+    <div class="grid2">${CATCH_WHERE.map(([i, l], k) => `<button class="btn" data-k="${k}">${i} ${l}</button>`).join("")}</div>
+    <button class="btn ghost" id="cNo">ביטול</button></div>`, el => {
+    $("#cNo", el).onclick = closeOverlay;
+    $$("[data-k]", el).forEach(b => b.onclick = () => {
+      const l = CATCH_WHERE[+b.dataset.k][1];
+      w.caught = { d: today(), where: l }; S.stats.caught++; S.xp += 5; save(); closeOverlay();
+      toast(`🎣 תפסתם מילה ${l}! +5 ⭐`); checkBadges(); if (after) after();
+    });
+  });
+}
 
 /* ================= word memory (spaced review) ================= */
 const SRS_DAYS = [0, 1, 3, 7, 14, 30]; // days until the next review, by level 1..5
@@ -388,7 +559,7 @@ const GRADES = {
 const LENGTHS = {
   short: { label: "⚡ קצר", sub: "בערך 10 דקות", path: ["read", "cards", "match", "quiz", "challenge"] },
   normal: { label: "🎯 רגיל", sub: "בערך 20 דקות", path: ["read", "cards", "match", "gap", "quiz", "challenge"] },
-  all: { label: "🚀 הכול", sub: "כל התחנות", path: ["read", "cards", "match", "listen", "scramble", "gap", "tf", "quiz", "challenge"] },
+  all: { label: "🚀 הכול", sub: "כל התחנות", path: ["read", "cards", "match", "listen", "speak", "scramble", "gap", "tf", "quiz", "challenge"] },
 };
 const STATIONS = {
   read: { name: "קוראים יחד", icon: "📖", desc: "מקשיבים לטקסט וצדים מילים" },
@@ -400,8 +571,10 @@ const STATIONS = {
   tf: { name: "נכון או לא?", icon: "⚖️", desc: "מי צודק: אתם או המשפט?" },
   quiz: { name: "בלשי הטקסט", icon: "🕵️", desc: "שאלות הבנה, עם רמזים" },
   challenge: { name: "אתגר החושבים", icon: "🧠", desc: "שאלה פתוחה, ובלופ עונה לכם" },
+  speak: { name: "תגידו בקול", icon: "🎤", desc: "אומרים את המילה, ובלופ מקשיב" },
 };
-const ORDER = ["read", "cards", "match", "listen", "scramble", "gap", "tf", "quiz", "challenge"];
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const ORDER = ["read", "cards", "match", "listen", "speak", "scramble", "gap", "tf", "quiz", "challenge"];
 const PRAISE = ["בול! 🎯", "יש! המוח שלכם בטופ", "בדיוק ככה 👌", "אלופים!", "וואו, זה היה מהיר ⚡", "נכון! אתם על גל 🌊", "מצוין, ממשיכים ככה"];
 const RETRY = ["כמעט! עוד ניסיון 💪", "טעות זה סימן שהמוח לומד. נסו שוב", "קרוב מאוד. הציצו ברמז 👀", "לא נורא, גם אלופים מתבלבלים"];
 
@@ -415,6 +588,7 @@ const LOOK = {
     { id: "green", name: "ירוק", price: 90, fill: "#3DBE6A" },
     { id: "gold", name: "זהב", price: 250, fill: "#F5B91E" },
     { id: "rainbow", name: "קשת", price: 400, fill: "url(#bloopRainbow)" },
+    { id: "galaxy", name: "גלקסיה", price: 0, boss: true, fill: "url(#bloopGalaxy)" },
   ],
   hat: [
     { id: "none", name: "בלי כובע", price: 0 },
@@ -423,6 +597,8 @@ const LOOK = {
     { id: "phones", name: "אוזניות", price: 150 },
     { id: "wizard", name: "כובע קוסם", price: 220 },
     { id: "crown", name: "כתר", price: 350 },
+    { id: "pirate", name: "כובע פיראט", price: 0, boss: true },
+    { id: "knight", name: "קסדת אביר", price: 0, boss: true },
   ],
   acc: [
     { id: "none", name: "בלי אביזר", price: 0 },
@@ -430,6 +606,7 @@ const LOOK = {
     { id: "nerd", name: "משקפיים", price: 80 },
     { id: "bow", name: "פפיון", price: 90 },
     { id: "shades", name: "משקפי שמש", price: 180 },
+    { id: "stars", name: "משקפי כוכבים", price: 0, boss: true },
   ],
 };
 const E = 'stroke="var(--edge)" stroke-linejoin="round"';
@@ -439,24 +616,34 @@ const HATS = {
   phones: `<path d="M19 44 Q17 -3 50 -3 Q83 -3 81 44" fill="none" stroke="var(--edge)" stroke-width="6" stroke-linecap="round"/><rect x="10" y="36" width="15" height="23" rx="6" fill="#FF6B6B" ${E} stroke-width="3"/><rect x="75" y="36" width="15" height="23" rx="6" fill="#FF6B6B" ${E} stroke-width="3"/>`,
   wizard: `<ellipse cx="50" cy="15" rx="31" ry="6.5" fill="#4A33B5" ${E} stroke-width="3"/><path d="M33 14 Q44 -6 57 -19 Q60 -2 67 14 Z" fill="#6B4FD8" ${E} stroke-width="3"/><circle cx="47" cy="3" r="2.6" fill="#FFC93C"/><circle cx="57" cy="-7" r="2" fill="#FFC93C"/><circle cx="58" cy="7" r="1.7" fill="#FFC93C"/>`,
   crown: `<path d="M31 17 L29 -4 L40 6 L50 -9 L60 6 L71 -4 L69 17 Z" fill="#FFC93C" ${E} stroke-width="3"/><circle cx="50" cy="8" r="3.2" fill="#FF6B6B"/><circle cx="38.5" cy="11" r="2.2" fill="#3FA9F5"/><circle cx="61.5" cy="11" r="2.2" fill="#3DBE6A"/>`,
+  pirate: `<path d="M17 18 Q20 -3 50 -5 Q80 -3 83 18 Q66 9 50 12 Q34 9 17 18 Z" fill="#1D1B4B" stroke="#FFC93C" stroke-width="2.5" stroke-linejoin="round"/><path d="${starPath(50, 3, 7, 3)}" fill="#FFC93C"/>`,
+  knight: `<path d="M50 -6 Q45 -19 59 -20 Q54 -13 61 -8 Z" fill="#FF6B6B" ${E} stroke-width="2"/><path d="M24 25 Q24 -6 50 -6 Q76 -6 76 25 Z" fill="#B8C0CC" ${E} stroke-width="3"/><path d="M25 19 H75" stroke="var(--edge)" stroke-width="3"/><path d="M50 -5 V18" stroke="var(--edge)" stroke-width="2" opacity=".5"/>`,
 };
+function starPath(cx, cy, R, r) {
+  let d = "";
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r : R; d += (k ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1) + " "; }
+  return d + "Z";
+}
 const ACCS = {
   mustache: `<path d="M50 57 C45 51 36 52 32 59 C38 57.5 43 61 50 60 C57 61 62 57.5 68 59 C64 52 55 51 50 57 Z" fill="#1D1B4B"/>`,
   nerd: `<circle cx="38" cy="45" r="12" fill="#fff" fill-opacity=".15" stroke="#1D1B4B" stroke-width="3"/><circle cx="62" cy="45" r="12" fill="#fff" fill-opacity=".15" stroke="#1D1B4B" stroke-width="3"/><path d="M26 43 L13 40 M74 43 L87 40" stroke="#1D1B4B" stroke-width="3" stroke-linecap="round"/>`,
   bow: `<path d="M38 78 L50 84 L38 90 Z M62 78 L50 84 L62 90 Z" fill="#FF6B6B" ${E} stroke-width="2.5"/><circle cx="50" cy="84" r="3.6" fill="#E0484F" ${E} stroke-width="2"/>`,
+  stars: `<path d="${starPath(37, 45, 14, 7)}" fill="#FF7EB6" fill-opacity=".35" stroke="#E2468C" stroke-width="2.5" stroke-linejoin="round"/><path d="${starPath(63, 45, 14, 7)}" fill="#FF7EB6" fill-opacity=".35" stroke="#E2468C" stroke-width="2.5" stroke-linejoin="round"/><path d="M47 44 H53" stroke="#E2468C" stroke-width="2.5"/>`,
   shades: `<path d="M24 35 H49 V44 Q49 55 37 55 Q24 55 24 44 Z M51 35 H76 V44 Q76 55 64 55 Q51 55 51 44 Z" fill="#1D1B4B"/><path d="M49 38 H51" stroke="#1D1B4B" stroke-width="3"/><path d="M29 40 L35 40 M56 40 L62 40" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/><path d="M24 38 L12 35 M76 38 L88 35" stroke="#1D1B4B" stroke-width="3" stroke-linecap="round"/>`,
 };
-const owns = (cat, it) => it.price === 0 || S.wardrobe.owned.includes(cat + ":" + it.id);
+const owns = (cat, it) => it.boss ? S.wardrobe.owned.includes(cat + ":" + it.id) : (it.price === 0 || S.wardrobe.owned.includes(cat + ":" + it.id));
 function shopHint() { // cheapest item the child can afford right now
   const b = balance(); let best = null;
-  for (const cat of Object.keys(LOOK)) for (const it of LOOK[cat]) if (!owns(cat, it) && it.price <= b && (!best || it.price < best.price)) best = it;
+  for (const cat of Object.keys(LOOK)) for (const it of LOOK[cat]) if (!it.boss && !owns(cat, it) && it.price <= b && (!best || it.price < best.price)) best = it;
   return best;
 }
 function bloop(mood = "happy", size = 64, cls = "", look) {
   look = look || (S.wardrobe && S.wardrobe.equip) || {};
   const fill = (LOOK.color.find(x => x.id === look.color) || LOOK.color[0]).fill;
   const hat = HATS[look.hat] || "", acc = ACCS[look.acc] || "";
-  const defs = look.color === "rainbow" ? `<defs><linearGradient id="bloopRainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B6B"/><stop offset=".25" stop-color="#FFC93C"/><stop offset=".5" stop-color="#3DBE6A"/><stop offset=".75" stop-color="#3FA9F5"/><stop offset="1" stop-color="#7B6DFF"/></linearGradient></defs>` : "";
+  const defs = look.color === "rainbow" ? `<defs><linearGradient id="bloopRainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B6B"/><stop offset=".25" stop-color="#FFC93C"/><stop offset=".5" stop-color="#3DBE6A"/><stop offset=".75" stop-color="#3FA9F5"/><stop offset="1" stop-color="#7B6DFF"/></linearGradient></defs>`
+    : look.color === "galaxy" ? `<defs><linearGradient id="bloopGalaxy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B1B6E"/><stop offset=".55" stop-color="#5B4BFF"/><stop offset="1" stop-color="#1B1440"/></linearGradient></defs>` : "";
+  const sparkles = look.color === "galaxy" ? [[28, 27], [70, 22], [82, 62], [19, 70], [57, 84], [45, 21], [86, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff" opacity=".85"/>`).join("") : "";
   const ink = "#1D1B4B";
   const mouths = {
     happy: `<path d="M38 62 Q50 72 62 62" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
@@ -467,7 +654,7 @@ function bloop(mood = "happy", size = 64, cls = "", look) {
   const py = mood === "think" ? -4 : 0, px = mood === "think" ? 2 : 0;
   return `<svg class="bloop ${cls}" width="${size}" height="${size}" viewBox="${hat ? "-11 -22 122 122" : "0 0 100 100"}" aria-hidden="true">${defs}
     <path d="M50 7C75 7 93 24 93 50C93 75 78 92 52 92C36 92 31 85 21 85C10 85 7 73 9 61C11 49 7 41 11 30C17 14 32 7 50 7Z" fill="${fill}" stroke="var(--edge)" stroke-width="3"/>
-    <path d="M30 22 Q38 16 48 17" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>
+    ${sparkles}<path d="M30 22 Q38 16 48 17" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>
     <ellipse cx="38" cy="45" rx="9.5" ry="10.5" fill="#fff"/><ellipse cx="62" cy="45" rx="9.5" ry="10.5" fill="#fff"/>
     <circle cx="${40 + px}" cy="${47 + py}" r="4.6" fill="${ink}"/><circle cx="${64 + px}" cy="${47 + py}" r="4.6" fill="${ink}"/>
     ${mouths[mood] || mouths.happy}
@@ -502,7 +689,9 @@ function speak(text, opts = {}) {
 function hush() { if (tts.ok) try { speechSynthesis.cancel(); } catch (e) {} }
 
 /* ================= Claude (sample) ================= */
-const WORKER_URL = "/api/claude";
+const WORKER_URL = "/api/claude"; // serverless: photos, and the fallback
+const EDGE_URL = "/api/ai";        // edge: long text answers (no 60-second limit)
+let edgeOK = false;
 let sample = null, aiState = "pending", imgLimits = null, ctl = null, backend = "none";
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
 async function shrinkForApi(blob) {
@@ -530,9 +719,18 @@ function makeWorkerSample() {
     catch (e) { throw { code: "image_rejected" }; }
     if (opts.signal && opts.signal.aborted) throw { code: "cancelled" };
     let res;
+    const post = url => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-App-Code": S.code || "" }, body: JSON.stringify(url === EDGE_URL ? { prompt } : { prompt, images }), signal: opts.signal });
+    const useEdge = edgeOK && !images.length;
     try {
-      res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json", "X-App-Code": S.code || "" }, body: JSON.stringify({ prompt, images }), signal: opts.signal });
-    } catch (e) { throw { code: opts.signal && opts.signal.aborted ? "cancelled" : "network" }; }
+      res = await post(useEdge ? EDGE_URL : WORKER_URL);
+      // the edge route is missing or not connected: use the serverless route from now on
+      if (useEdge && (res.status === 404 || res.status === 503)) { edgeOK = false; res = await post(WORKER_URL); }
+    } catch (e) {
+      if (opts.signal && opts.signal.aborted) throw { code: "cancelled" };
+      if (!useEdge) throw { code: "network" };
+      edgeOK = false;
+      try { res = await post(WORKER_URL); } catch (e2) { throw { code: opts.signal && opts.signal.aborted ? "cancelled" : "network" }; }
+    }
     if (!res.ok) { const st = res.status; let ec = ""; try { ec = (await res.json()).error || ""; } catch (e) {}
       throw { code: st === 401 ? (S.code ? "bad_code" : "need_code") : st === 429 ? "rate_limited" : st === 413 ? "prompt_too_large" : ec === "access_code_not_set" ? "server_no_code" : ec === "gateway_inactive" ? "gateway_inactive" : "upstream_error" }; }
     const reader = res.body.getReader(), dec = new TextDecoder();
@@ -567,7 +765,10 @@ function makeWorkerSample() {
       if (sample) backend = "claude";
     }
   } catch (e) { sample = null; }
-  if (!sample && WORKER_URL) { sample = makeWorkerSample(); backend = "worker"; }
+  if (!sample && WORKER_URL) {
+    sample = makeWorkerSample(); backend = "worker";
+    fetch(EDGE_URL, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { edgeOK = !!(j && j.edge && j.gateway_active); }).catch(() => { edgeOK = false; });
+  }
   if (sample) { const l = await sample.limits().catch(() => null); imgLimits = (l && l.images) || null; }
   aiState = sample ? "ready" : "off";
   if (view.name === "home") render();
@@ -690,6 +891,26 @@ The text:
 ${text.slice(0, 7000)}
 """`;
 }
+function translatePrompt(text, g) {
+  const list = segment(text).flatMap(p => p.sents);
+  return `You translate an English reading text for a Hebrew-speaking student in Israel (grade ${g.label}, about CEFR ${g.cefr}) who finds English hard.
+Translate EACH numbered sentence below into natural, simple, everyday Israeli Hebrew that a child understands. Translate the meaning in context, not word by word. Keep names (in Hebrew letters when that is natural). A heading is translated as a heading. Do not skip, merge or split sentences. No niqqud.
+Reply with ONLY a JSON object: {"sentences_he":[{"i":1,"he":"..."}]} with exactly one item for every number from 1 to ${list.length}.
+
+${list.map((s, k) => `[${k + 1}] ${s.t}`).join("\n")}`;
+}
+function morePrompt(L, g) {
+  return `You are a warm, funny English teacher for Hebrew-speaking kids in Israel (grade ${g.label}, about CEFR ${g.cefr}). Many of them find English hard.
+Write two things based on the text below.
+1. "simple_text": the same text rewritten in easier English, about one level below the student's level, for a student who finds the original too hard. Keep the same paragraphs in the same order (a blank line between paragraphs), keep the title as the first line if there is one, keep all the facts, and use short sentences and common words. Keep these key words exactly as they are wherever they appear, because the student is learning them: ${L.vocab.map(v => v.word).join(", ")}.
+2. "story": a short, funny continuation of the text in simple English at the student's level: 90 to 140 words in 2 or 3 short paragraphs (a blank line between them), with a surprising, kind ending. Use at least 5 of the key words naturally. Kid-friendly: nothing scary, violent or sad. "title_en" = a short title. "text_he" = a natural Israeli Hebrew translation of the story, paragraph by paragraph, no niqqud.
+Reply with ONLY a JSON object: {"simple_text":"","story":{"title_en":"","text_en":"","text_he":""}}
+
+The text:
+"""
+${L.text.slice(0, 7000)}
+"""`;
+}
 function normalizeLesson(d, text) {
   d = d && typeof d === "object" ? d : {};
   const arr = x => Array.isArray(x) ? x : [];
@@ -764,6 +985,42 @@ const DEMO = {
     { q_en: "What is the main idea of the text?", q_he: "מה הרעיון המרכזי של הטקסט?", options: ["Octopuses are dangerous", "The octopus is an amazing and smart animal", "Aquariums are not safe", "Scientists love the sea"], answer_index: 1, hint_he: "מה כל הפסקאות מנסות להראות?", explain_he: "כל הטקסט מראה כמה התמנון מדהים וחכם." },
   ],
   challenge: { question_en: "If you could have one octopus superpower, which one would you choose and why?", question_he: "אם הייתם יכולים לקבל כוח-על אחד של התמנון, איזה הייתם בוחרים, ולמה?", starter_en: "I would choose ... because ..." },
+  sent_he: [
+    "התמנון: אמן הבריחה של האוקיינוס",
+    "דמיינו חיה עם שמונה זרועות, שלושה לבבות ודם כחול.",
+    "זה נשמע כמו יצור מסרט, אבל זה אמיתי!",
+    "התמנון חי באוקיינוסים בכל העולם, והוא אחת החיות החכמות ביותר בים.",
+    "תמנון יכול לשנות את צבע העור שלו בפחות משנייה.",
+    "הוא משתמש בטריק הזה כדי להתחבא מסכנה או כדי להפתיע את הטרף שלו.",
+    "יש תמנונים שיכולים אפילו לחקות צורה של סלעים וצמחים.",
+    "תמנונים הם גם אמני בריחה מעולים.",
+    "מכיוון שאין להם עצמות, הם יכולים להידחק דרך חור קטן כמו מטבע.",
+    "בכמה אקווריומים, תמנונים ברחו מהמיכלים שלהם בלילה, ביקרו במיכלים אחרים כדי לנשנש משהו, וחזרו לפני הבוקר!",
+    "מדענים חוקרים תמנונים כדי ללמוד עוד על איך עובדת אינטליגנציה.",
+    "בכל שנה הם מגלים משהו חדש ומפתיע על היצורים החכמים האלה.",
+  ],
+  simple_text: `The Octopus: Ocean Escape Artist
+
+The octopus is a real animal, but it looks like a creature from a movie. It has eight arms, three hearts and blue blood. It lives in all the oceans. It is very smart.
+
+An octopus can change its color very fast. This helps it hide from danger. It also helps it catch its prey. Some octopuses can look like a rock or a plant.
+
+Octopuses can escape from small places. They have no bones, so they can squeeze through a very small hole. Some octopuses escaped from their tanks at night. They ate a snack in another tank and came back before morning!
+
+Scientists want to learn how the octopus thinks. Every year they discover new things about these clever creatures.`,
+  story: {
+    title_en: "The Night Visitor",
+    text_en: `One night, Otto the octopus was bored. He looked at the little hole in his tank and smiled. "Time to escape!" he said. He made himself very thin and began to squeeze through.
+
+Otto wanted to discover what was in the big blue box in the corner. Maybe danger? Maybe prey? He changed his color to grey to hide on the floor. Slowly, he opened the box.
+
+It was the guard's lunch: a cheese sandwich! Otto took one tiny bite and went back home. In the morning the guard asked, "Which clever creature ate my sandwich?" Otto just smiled with all eight arms.`,
+    text_he: `לילה אחד, אוטו התמנון השתעמם. הוא הסתכל על החור הקטן באקווריום שלו וחייך. "זמן לברוח!" הוא אמר. הוא הפך את עצמו לדק מאוד והתחיל להידחק החוצה.
+
+אוטו רצה לגלות מה יש בקופסה הכחולה הגדולה שבפינה. אולי סכנה? אולי טרף? הוא שינה את הצבע שלו לאפור כדי להתחבא על הרצפה. לאט לאט, הוא פתח את הקופסה.
+
+זה היה האוכל של השומר: כריך גבינה! אוטו נגס ביס אחד קטנטן וחזר הביתה. בבוקר השומר שאל: "איזה יצור חכם אכל לי את הכריך?" אוטו רק חייך עם כל שמונה הזרועות.`,
+  },
 };
 
 /* ================= lesson state ================= */
@@ -777,11 +1034,69 @@ function newLesson(L, text, isDemo) {
   while (S.library.length > LIB_MAX) { const old = oldestLesson(); if (!old) break; S.library.splice(S.library.indexOf(old), 1); }
   save();
 }
+function xState(rec, k) { // "ok" | "load" | "err" | "none"
+  const L = rec.L;
+  const has = k === "tr" ? !!(L.sent_he && L.sent_he.some(Boolean)) : k === "simple" ? !!L.simple_text : !!(L.story && L.story.text_en);
+  if (has) return "ok";
+  const s = rec.x && rec.x[k === "tr" ? "tr" : "more"];
+  return s === "load" ? "load" : s === "err" ? "err" : "none";
+}
+function extrasChanged(msg) {
+  if (msg) toast(msg);
+  if (view.name === "map" || view.name === "finish") render();
+}
+function applyTr(rec, r) {
+  rec.x = rec.x || {};
+  if (r.e) { rec.x.tr = r.e.code === "cancelled" ? "none" : "err"; save(); extrasChanged(); return; }
+  const n = segment(rec.L.text).reduce((a, p) => a + p.sents.length, 0), arr = Array(n).fill("");
+  const items = r.d && Array.isArray(r.d.sentences_he) ? r.d.sentences_he : [];
+  items.forEach((it, k) => {
+    const i = it && typeof it === "object" ? Number(it.i) - 1 : k, he = it && typeof it === "object" ? it.he : it;
+    if (i >= 0 && i < n && typeof he === "string") arr[i] = he.trim();
+  });
+  if (arr.filter(Boolean).length >= Math.max(1, Math.ceil(n * 0.6))) { rec.L.sent_he = arr; rec.x.tr = "ok"; save(); extrasChanged("🇮🇱 תרגום המשפטים מוכן"); }
+  else { rec.x.tr = "err"; save(); extrasChanged(); }
+}
+function fetchTr(rec) {
+  if (!sample) return;
+  rec.x = rec.x || {}; rec.x.tr = "load"; save();
+  sample.json(translatePrompt(rec.L.text, GRADES[rec.grade] || GRADES[S.grade]), { modelTier: "default", cache: false })
+    .then(d => applyTr(rec, { d }), e => applyTr(rec, { e }));
+}
+function fetchMore(rec) {
+  if (!sample) return;
+  rec.x = rec.x || {}; rec.x.more = "load"; save();
+  sample.json(morePrompt(rec.L, GRADES[rec.grade] || GRADES[S.grade]), { modelTier: "default", cache: false }).then(d => {
+    const str = x => typeof x === "string" ? x.trim() : "";
+    const simple = str(d && d.simple_text), st = (d && d.story) || {};
+    if (simple.length > 40) rec.L.simple_text = simple;
+    if (str(st.text_en).length > 40) rec.L.story = { title_en: str(st.title_en) || "What happened next", text_en: str(st.text_en), text_he: str(st.text_he) };
+    rec.x.more = rec.L.simple_text || rec.L.story ? "ok" : "err"; save();
+    extrasChanged(rec.x.more === "ok" ? "🪶 הגרסה הקלה וסיפור ההמשך מוכנים" : "");
+  }, e => { rec.x.more = e && e.code === "cancelled" ? "none" : "err"; save(); extrasChanged(); });
+}
+function askExtras(rec, part) {
+  const st = part === "tr" ? xState(rec, "tr") : part === "more" ? (xState(rec, "simple") === "load" || xState(rec, "story") === "load" ? "load" : xState(rec, "simple") === "ok" ? xState(rec, "story") : xState(rec, "simple")) : "none";
+  const what = part === "tr" ? "תרגום המשפטים" : part === "more" ? "הגרסה הקלה וסיפור ההמשך" : "התוספות";
+  if (st === "load") { toast(`${what} עוד בדרך, עוד רגע ⏳`); return; }
+  if (!sample || aiState !== "ready" || rec.demo) { toast(`${what} לא זמין כרגע.`); return; }
+  overlay(`<div class="stack">${say(st === "err" ? `${what} לא הגיע. לנסות שוב? זו פנייה ל-Claude.` : `למשימה הזו עוד אין ${what}. להכין עכשיו? זו פנייה ל-Claude.`, "think", 50)}
+    <button class="btn primary block" id="oX">כן, להכין ✨</button><button class="btn block" id="oNo">לא עכשיו</button></div>`, el => {
+    $("#oNo", el).onclick = closeOverlay;
+    $("#oX", el).onclick = () => {
+      closeOverlay();
+      if ((part === "tr" || part === "all") && xState(rec, "tr") !== "ok") fetchTr(rec);
+      if ((part === "more" || part === "all") && (xState(rec, "simple") !== "ok" || xState(rec, "story") !== "ok")) fetchMore(rec);
+      toast("בלופ מכין, זה לוקח בערך חצי דקה ⏳"); if (view.name === "map") render();
+    };
+  });
+}
 function openLesson(rec) { S.current = rec; S.currentId = rec.id; rec.played = Date.now(); save(); }
 function scrambleWords(L) { return L.vocab.filter(v => /^[A-Za-z]{3,10}$/.test(v.word)); }
 function available(id, L) {
   switch (id) {
     case "listen": return tts.ok && L.vocab.length >= 4;
+    case "speak": return !!SpeechRec && L.vocab.length >= 3;
     case "scramble": return scrambleWords(L).length >= 2;
     case "match": return L.vocab.length >= 3;
     case "cards": return L.vocab.length > 0;
@@ -799,7 +1114,7 @@ function complete(id, stars) {
   C.played = Date.now();
   if (id === "cards") addToBank(C.L, C.L.title_en); // words studied on cards join the daily review
   bumpLog("stations");
-  save();
+  save(); checkGoal(); checkBadges();
   const pathDone = C.path.every(p => C.progress[p] > 0);
   if (pathDone && !C.finished) { finishLesson(); return; }
   const next = C.path.find(p => !C.progress[p]);
@@ -819,15 +1134,15 @@ function complete(id, stars) {
 function finishLesson() {
   const C = S.current; C.finished = true;
   addToBank(C.L, C.L.title_en);
-  touchStreak();
+  touchStreak(); S.stats.lessonsDone++;
   S.xp += 30; save();
-  go("finish");
+  go("finish"); checkBadges();
 }
 
 /* ================= router ================= */
 let view = { name: "home" }, timers = [];
 function go(name, params = {}) {
-  hush(); timers.forEach(clearInterval); timers = [];
+  hush(); timers.forEach(clearInterval); timers = []; runStops();
   if (ctl && name !== "loading") { try { ctl.abort(); } catch (e) {} ctl = null; }
   view = { name, ...params }; render(); window.scrollTo(0, 0);
 }
@@ -882,6 +1197,8 @@ SCREENS.home = () => {
       <p class="muted">מצלמים את הטקסט מהספר או מהדף, או מעתיקים ומדביקים אותו. בלופ מוצא את המילים החשובות ובונה לכם מסלול של משחקים, חידות ואתגר אחד שווה במיוחד.</p>
     </section>
     ${rev}
+    ${bossOpen() && bankN >= 6 && S.stats.bossWeek !== weekId() ? `<button class="card hubcard boss-card" id="bBoss"><span class="big" aria-hidden="true">👾</span><span style="flex:1"><strong style="font-size:1.12rem">הבוס של השבוע מחכה לכם!</strong><br><span class="small">נצחו אותו וקבלו פריט מיוחד לבלופ</span></span><span aria-hidden="true">◀</span></button>` : ""}
+    ${S.goal ? goalLine() : ""}
     ${C ? `<button class="card sun" id="resume" style="text-align:start;cursor:pointer;display:flex;gap:12px;align-items:center">
         <span style="font-size:2.2rem">${esc(C.L.emoji)}</span>
         <span style="flex:1"><strong>להמשיך מאיפה שעצרנו</strong><br><span class="en small">${esc(C.L.title_en)}</span>
@@ -906,9 +1223,11 @@ SCREENS.home = () => {
       </div></div>
       <label class="toggle"><input type="checkbox" id="comfortIn" ${S.comfort ? "checked" : ""}> קריאה נוחה: אותיות גדולות ויותר רווח בין מילים</label>
     </div>
-    <div class="duo">
+    <div class="grid2">
       <button class="btn" id="bLib">🗂️ המשימות שלי (${S.library.length})</button>
       <button class="btn" id="bBank">📚 המילים שלי (${bankN})</button>
+      <button class="btn" id="bGames">🎮 משחקים ואתגרים</button>
+      <button class="btn" id="bGarden">🌳 הגן של בלופ</button>
       <button class="btn" id="bWard">👕 הארון של בלופ</button>
       <button class="btn" id="bParent">👪 אזור הורים</button>
     </div>
@@ -921,6 +1240,10 @@ SCREENS.home = () => {
   $("#bLib").onclick = () => go("library");
   $("#bWard").onclick = $("#bAvatar").onclick = $("#bStars").onclick = () => go("wardrobe");
   $("#bParent").onclick = () => go("parent");
+  $("#bGames").onclick = () => go("games");
+  $("#bGarden").onclick = () => go("garden");
+  const bb = $("#bBoss"); if (bb) bb.onclick = () => go("boss");
+  const gl = $("#goalLine"); if (gl) gl.onclick = () => go("badges");
   const rv = $("#bReview"); if (rv) rv.onclick = () => go("review");
   const r = $("#resume"); if (r) r.onclick = () => go("map");
   $("#nameIn").oninput = e => { S.name = e.target.value.trim(); save(); };
@@ -1002,17 +1325,25 @@ SCREENS.confirm = () => {
   };
 };
 
+let buildX = null; // the translation request that runs alongside a lesson build
 async function build(text) {
   if (!sample) { go("home", { flash: errCopy({ code: "sampling_disabled" }) }); return; }
   go("loading", { mode: "build" });
   ctl = new AbortController();
+  const xc = buildX = new AbortController(), g = GRADES[S.grade];
+  const trP = sample.json(translatePrompt(text, g), { signal: xc.signal, modelTier: "default", cache: false }).then(d => ({ d }), e => ({ e }));
   try {
-    const data = await sample.json(lessonPrompt(text, GRADES[S.grade]), { signal: ctl.signal, modelTier: "default" });
-    if (view.name !== "loading") return;
+    const data = await sample.json(lessonPrompt(text, g), { signal: ctl.signal, modelTier: "default" });
+    if (view.name !== "loading") { xc.abort(); return; }
     const L = normalizeLesson(data, text);
     if (L.vocab.length < 3) throw { code: "invalid_json" };
-    newLesson(L, text, false); go("map");
+    newLesson(L, text, false);
+    const rec = S.current; rec.x = { tr: "load", more: "load" }; save(); buildX = null;
+    trP.then(r => applyTr(rec, r));
+    fetchMore(rec);
+    go("map");
   } catch (e) {
+    try { xc.abort(); } catch (e2) {} buildX = null;
     if (e && e.code === "cancelled") return;
     if (view.name === "loading") go("confirm", { text, flash: errCopy(e) });
   }
@@ -1028,7 +1359,7 @@ SCREENS.loading = () => {
     <p class="muted small">${view.mode === "build" ? "בניית משימה לוקחת בערך חצי דקה עד דקה." : "זה לוקח כמה שניות."}</p>
     <button class="btn" id="bStop">עצירה</button></div></div>`;
   let i = 0; timers.push(setInterval(() => { i = (i + 1) % lines.length; const m = $("#ldMsg"); if (m) m.textContent = lines[i]; }, 3200));
-  $("#bStop").onclick = () => { try { ctl && ctl.abort(); } catch (e) {} go("home"); };
+  $("#bStop").onclick = () => { try { ctl && ctl.abort(); } catch (e) {} try { buildX && buildX.abort(); } catch (e) {} buildX = null; go("home"); };
 };
 
 SCREENS.map = () => {
@@ -1051,69 +1382,124 @@ SCREENS.map = () => {
     ${L.hook_he ? `<div class="card sun stack">${say(esc(L.hook_he), "think", 60)}
       <button class="btn ghost" id="bGist" aria-expanded="false" style="justify-self:start">רוצים לדעת על מה הטקסט לפני שקוראים? 👀</button>
       <p id="gist" class="hidden">${esc(L.gist_he)}</p></div>` : ""}
+    ${C.demo ? "" : (() => {
+      const items = [["tr", "🇮🇱 תרגום משפטים"], ["simple", "🪶 גרסה קלה"], ["story", "📜 סיפור המשך"]].map(([k, l]) => [k, l, xState(C, k)]);
+      const ic = s => s === "ok" ? "✓" : s === "load" ? "⏳" : s === "err" ? "⚠️" : "–";
+      const fix = items.some(x => x[2] === "err" || x[2] === "none") && aiState === "ready";
+      return `<div class="xrow">${items.map(([k, l, st]) => `<span class="xchip ${st}" title="${st === "load" ? "בלופ מכין" : st === "ok" ? "מוכן" : "לא מוכן"}">${l} ${ic(st)}</span>`).join("")}${fix ? `<button class="btn ghost small" id="bXfix">✨ להשלים</button>` : ""}</div>`;
+    })()}
     ${doneN >= 2 && L.fun_fact_he ? `<div class="card violet"><strong>ידעתם? 🤯</strong><p>${esc(L.fun_fact_he)}</p></div>` : ""}
     <div class="spread"><h2>המסלול שלכם</h2><span class="muted small">${doneN}/${C.path.length} תחנות</span></div>
     <div class="mapwrap"><ol class="path">${C.path.map(node).join("")}</ol></div>
     ${C.finished ? `<button class="btn sun block" id="bFin">🏆 לתעודה שלכם</button>` : ""}
+    ${C.finished && xState(C, "story") === "ok" ? `<button class="btn primary block" id="bStory">📜 לסיפור ההמשך שבלופ כתב</button>` : C.finished && xState(C, "story") === "load" ? `<p class="muted small center">📜 בלופ עוד כותב לכם סיפור המשך…</p>` : !C.finished && xState(C, "story") === "ok" ? `<p class="muted small center">📜 בסוף המסלול מחכה לכם סיפור המשך שבלופ כתב</p>` : ""}
     ${bonus.length ? `<h3>תחנות בונוס</h3><div class="mapwrap"><ol class="path">${bonus.map(node).join("")}</ol></div>` : ""}
   </div>`;
   $("#bHome").onclick = () => go("home");
   const g = $("#bGist"); if (g) g.onclick = () => { $("#gist").classList.toggle("hidden"); g.setAttribute("aria-expanded", g.getAttribute("aria-expanded") !== "true"); };
   const f = $("#bFin"); if (f) f.onclick = () => go("finish");
+  const sb = $("#bStory"); if (sb) sb.onclick = () => go("story");
+  const xf = $("#bXfix"); if (xf) xf.onclick = () => askExtras(C, "all");
   $$("[data-st]").forEach(b => b.onclick = () => openStation(b.dataset.st));
 };
 
 function openStation(id) {
-  const fn = { read: runRead, cards: runCards, match: () => runMatch(S.current.L.vocab, "match"), listen: runListen, scramble: runScramble, gap: runGap, tf: runTF, quiz: runQuiz, challenge: runChallenge }[id];
-  hush(); closeOverlay(); timers.forEach(clearInterval); timers = [];
+  const fn = { read: runRead, cards: runCards, match: () => runMatch(S.current.L.vocab, "match"), listen: runListen, scramble: runScramble, speak: runSpeak, gap: runGap, tf: runTF, quiz: runQuiz, challenge: runChallenge }[id];
+  hush(); closeOverlay(); timers.forEach(clearInterval); timers = []; runStops();
   view = { name: "station", id }; window.scrollTo(0, 0); fn();
 }
 SCREENS.station = () => openStation(view.id);
 
-/* ---------- read ---------- */
-function runRead() {
-  const C = S.current, L = C.L;
+/* ---------- text rendering shared by reading and the story ---------- */
+function vocabMatcher(L) {
   const formMap = {}; L.vocab.forEach((v, i) => v.forms.forEach(f => formMap[f] = i));
-  const match = core => {
+  return core => {
     const w = core.toLowerCase().replace(/’/g, "'"); if (w in formMap) return formMap[w];
     for (const suf of ["s", "es", "ed", "d", "ing", "ly"]) if (w.endsWith(suf) && w.slice(0, -suf.length) in formMap) return formMap[w.slice(0, -suf.length)];
     return -1;
   };
-  let paras = L.text.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
-  if (paras.length === 1 && /\n/.test(paras[0])) paras = paras[0].split(/\n/).map(s => s.trim()).filter(Boolean);
-  paras = paras.map(p => p.replace(/\s*\n\s*/g, " "));
-  const paraHtml = paras.map((p, pi) => {
-    const html = p.split(/(\s+)/).map(tok => {
-      if (/^\s+$/.test(tok)) return tok;
-      const core = tok.replace(/^[^A-Za-z’']+|[^A-Za-z’']+$/g, "");
-      if (!core) return esc(tok);
-      const vi = match(core);
-      const pre = tok.slice(0, tok.indexOf(core)), post = tok.slice(tok.indexOf(core) + core.length);
-      return `${esc(pre)}<span class="w${vi >= 0 ? " v" + (C.found.includes(vi) ? " found" : "") : ""}" ${vi >= 0 ? `data-v="${vi}"` : ""} data-say="${esc(core)}" tabindex="0" role="button">${esc(core)}</span>${esc(post)}`;
-    }).join("");
-    const isTitle = pi === 0 && paras.length > 1 && p.length < 80 && !/[.!?]$/.test(p);
-    return `<p data-p="${pi}" class="${isTitle ? "ptitle" : ""}">${html}</p>`;
-  }).join("");
-  const n = L.vocab.length;
+}
+function textHTML(text, L, found) {
+  const match = vocabMatcher(L);
+  const word = tok => {
+    if (/^\s+$/.test(tok)) return tok;
+    const core = tok.replace(/^[^A-Za-z’']+|[^A-Za-z’']+$/g, "");
+    if (!core) return esc(tok);
+    const vi = match(core), at = tok.indexOf(core);
+    return `${esc(tok.slice(0, at))}<span class="w${vi >= 0 ? " v" + (found.includes(vi) ? " found" : "") : ""}" ${vi >= 0 ? `data-v="${vi}"` : ""} data-say="${esc(core)}" tabindex="0" role="button">${esc(core)}</span>${esc(tok.slice(at + core.length))}`;
+  };
+  return segment(text).map((p, pi) => `<p data-p="${pi}" class="${p.title ? "ptitle" : ""}">${p.sents.map(s => `<span class="sent" data-s="${s.i}">${s.t.split(/(\s+)/).map(word).join("")}</span>`).join(" ")}</p>`).join("");
+}
+function makePlayer(box, btn, label) { // reads sentence by sentence and highlights the one being read
+  let playing = false;
+  const reset = () => { playing = false; $$(".sent.reading", box).forEach(x => x.classList.remove("reading")); if (btn && btn.isConnected) btn.textContent = label; };
+  if (!btn) return reset;
+  btn.onclick = () => {
+    if (playing) { hush(); reset(); return; }
+    const sents = $$(".sent", box); if (!sents.length) return;
+    hush(); playing = true; btn.textContent = "⏸️ עצירה";
+    sents.forEach((el, k) => speak(el.textContent.trim(), {
+      queue: true,
+      onstart: () => { $$(".sent.reading", box).forEach(x => x.classList.remove("reading")); el.classList.add("reading"); },
+      onend: () => { if (k === sents.length - 1) reset(); },
+    }));
+  };
+  return reset;
+}
+
+/* ---------- read ---------- */
+let readSimple = false;
+function runRead() {
+  const C = S.current, L = C.L, n = L.vocab.length;
+  let trMode = false; if (!L.simple_text) readSimple = false;
   app.innerHTML = `${topbar("📖 קוראים יחד")}<div class="stack">
-    ${say(`המילים הצהובות הן המילים החשובות. לחצו על כל אחת כדי לגלות מה היא אומרת. כל מילה אחרת? לחצו ותשמעו איך אומרים אותה.`, "happy", 50)}
+    ${say(`המילים הצהובות הן המילים החשובות. לחצו על כל אחת כדי לגלות מה היא אומרת. תקועים במשפט שלם? הפעילו <strong>🇮🇱 תרגום משפטים</strong> ולחצו עליו.`, "happy", 50)}
     <div class="row">
       ${tts.ok ? `<button class="btn sun" id="bPlay">▶️ הקשיבו לטקסט</button><button class="btn" id="bSlow" aria-pressed="${tts.slow}">🐢 ${tts.slow ? "לאט" : "רגיל"}</button>` : ""}
       <button class="btn" id="bComfort" aria-pressed="${!!S.comfort}">🔎 ${S.comfort ? "אותיות רגילות" : "אותיות גדולות"}</button>
     </div>
-    <div class="card"><div class="reader">${paraHtml}</div></div>
+    <div class="row">
+      <button class="btn" id="bTr" aria-pressed="false">🇮🇱 תרגום משפטים</button>
+      <button class="btn" id="bSimple" aria-pressed="${readSimple}"></button>
+      <button class="btn" id="bRec">🎙️ להקליט את עצמי</button>
+    </div>
+    <div id="recPanel" class="hidden"></div>
+    <div id="readNote"></div>
+    <div class="card"><div class="reader" id="reader"></div></div>
     <div class="card mint spread"><strong id="foundN">גיליתם ${C.found.length} מתוך ${n} מילים</strong><span id="foundStars" class="stars">${starStr(readStars())}</span></div>
     <button class="btn primary big block" id="bDone">סיימתי לקרוא ✔</button>
   </div>`;
   bindBack();
+  const rd = $("#reader");
+  const stopPlay = makePlayer(rd, $("#bPlay"), "▶️ הקשיבו לטקסט");
   function readStars() { const r = C.found.length / Math.max(1, n); return r >= 0.8 ? 3 : r >= 0.4 ? 2 : 1; }
-  $$(".reader .w").forEach(el => {
-    const act = () => {
-      if (el.dataset.v !== undefined) { showWord(+el.dataset.v); }
-      else speak(el.dataset.say, { slow: true });
-    };
-    el.onclick = act; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } };
-  });
+  function renderReader() {
+    hush(); stopPlay();
+    rd.innerHTML = textHTML(readSimple && L.simple_text ? L.simple_text : L.text, L, C.found);
+    $("#readNote").innerHTML = readSimple ? `<div class="tip">🪶 זו גרסה קלה של הטקסט, עם אותן מילים חשובות. כשתרגישו מוכנים, חזרו למקור 💪</div>` : "";
+    const b = $("#bSimple"); b.textContent = readSimple ? "📖 חזרה למקור" : "🪶 גרסה קלה"; b.setAttribute("aria-pressed", readSimple); b.classList.toggle("on", readSimple);
+  }
+  function setTr(on) {
+    trMode = on; const b = $("#bTr"); b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); rd.classList.toggle("trmode", on);
+    if (!on) { $$(".sent.on", rd).forEach(x => x.classList.remove("on")); const t = $(".trbox", rd); if (t) t.remove(); }
+    else toast("לחצו על משפט כדי לראות את התרגום שלו");
+  }
+  function showTr(sent) {
+    const i = +sent.dataset.s, he = L.sent_he && L.sent_he[i];
+    $$(".sent.on", rd).forEach(x => x.classList.remove("on")); const old = $(".trbox", rd); if (old) old.remove();
+    sent.classList.add("on");
+    const box = document.createElement("div"); box.className = "trbox"; box.dir = "rtl";
+    box.innerHTML = `<span style="flex:1">${he ? esc(he) : "למשפט הזה אין תרגום. נסו את המילים הצהובות שבו."}</span>${tts.ok ? `<button class="btn icon-btn" aria-label="השמעת המשפט">🔊</button>` : ""}`;
+    sent.closest("p").after(box);
+    const sb = $("button", box); if (sb) sb.onclick = ev => { ev.stopPropagation(); speak(sent.textContent.trim()); };
+  }
+  rd.onclick = e => {
+    const sent = e.target.closest(".sent");
+    if (trMode) { if (sent) showTr(sent); return; }
+    const w = e.target.closest(".w"); if (!w) return;
+    if (w.dataset.v !== undefined) showWord(+w.dataset.v); else speak(w.dataset.say, { slow: true });
+  };
+  rd.onkeydown = e => { if (e.key !== "Enter" && e.key !== " ") return; const w = e.target.closest(".w"); if (!w) return; e.preventDefault(); w.click(); };
   function showWord(i) {
     const v = L.vocab[i];
     if (!C.found.includes(i)) { C.found.push(i); save(); $$(`.reader .v[data-v="${i}"]`).forEach(x => x.classList.add("found")); }
@@ -1132,24 +1518,19 @@ function runRead() {
     $("#sSay").onclick = () => speak(v.word, { slow: true });
     $("#sOk").onclick = () => back.remove(); $("#sOk").focus();
   }
-  if (tts.ok) {
-    let playing = false;
-    $("#bPlay").onclick = () => {
-      if (playing) { playing = false; hush(); $$(".reader p").forEach(p => p.classList.remove("reading")); $("#bPlay").textContent = "▶️ הקשיבו לטקסט"; return; }
-      playing = true; $("#bPlay").textContent = "⏸️ עצירה"; hush();
-      const ps = $$(".reader p");
-      ps.forEach((p, pi) => {
-        const sentences = paras[pi].match(/[^.!?]+[.!?’"”]*\s*/g) || [paras[pi]];
-        sentences.forEach((s, si) => speak(s.trim(), {
-          queue: true,
-          onstart: () => { ps.forEach(x => x.classList.toggle("reading", x === p)); },
-          onend: () => { if (pi === ps.length - 1 && si === sentences.length - 1) { playing = false; p.classList.remove("reading"); const b = $("#bPlay"); if (b) b.textContent = "▶️ הקשיבו לטקסט"; } },
-        }));
-      });
-    };
-    $("#bSlow").onclick = () => { tts.slow = !tts.slow; $("#bSlow").textContent = `🐢 ${tts.slow ? "לאט" : "רגיל"}`; $("#bSlow").setAttribute("aria-pressed", tts.slow); };
-  }
+  $("#bTr").onclick = () => {
+    if (trMode) { setTr(false); return; }
+    if (readSimple) { toast("התרגום עובד על הטקסט המקורי. חזרו למקור כדי להשתמש בו."); return; }
+    if (xState(C, "tr") === "ok") setTr(true); else askExtras(C, "tr");
+  };
+  $("#bSimple").onclick = () => {
+    if (readSimple) { readSimple = false; renderReader(); return; }
+    if (xState(C, "simple") === "ok") { setTr(false); readSimple = true; renderReader(); } else askExtras(C, "more");
+  };
+  if (tts.ok) $("#bSlow").onclick = () => { tts.slow = !tts.slow; $("#bSlow").textContent = `🐢 ${tts.slow ? "לאט" : "רגיל"}`; $("#bSlow").setAttribute("aria-pressed", tts.slow); };
   $("#bComfort").onclick = () => { S.comfort = !S.comfort; save(); document.body.classList.toggle("comfort", S.comfort); $("#bComfort").textContent = `🔎 ${S.comfort ? "אותיות רגילות" : "אותיות גדולות"}`; };
+  setupRecorder(C);
+  renderReader();
   $("#bDone").onclick = () => {
     if (C.found.length < Math.ceil(n / 2)) {
       overlay(`<div class="stack">${say("רגע! נשארו מילים צהובות שעוד לא גיליתם. כל מילה שמגלים עכשיו תעזור בהמשך המסלול.", "think", 56)}
@@ -1160,6 +1541,59 @@ function runRead() {
     hush(); complete("read", readStars());
   };
 }
+function setupRecorder(C) {
+  const panel = $("#recPanel"), btn = $("#bRec");
+  let mr = null, stream = null, chunks = [], t0 = 0, tick = null, url = null, keep = true;
+  const release = () => { clearInterval(tick); try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} };
+  stopFns.push(() => { keep = false; try { if (mr && mr.state !== "inactive") mr.stop(); } catch (e) {} release(); if (url) URL.revokeObjectURL(url); });
+  btn.onclick = async () => {
+    if (mr && mr.state === "recording") { mr.stop(); return; }
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) { toast("הדפדפן הזה לא תומך בהקלטה."); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { toast(e && e.name === "NotAllowedError" ? "צריך לאשר גישה למיקרופון כדי להקליט 🎙️" : "לא הצלחתי לפתוח את המיקרופון."); return; }
+    const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    try { mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined); } catch (e) { mr = new MediaRecorder(stream); }
+    chunks = []; keep = true;
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = async () => {
+      release(); if (!keep) return;
+      btn.textContent = "🎙️ להקליט שוב"; btn.classList.remove("rec-on");
+      const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+      const blob = new Blob(chunks, { type: (mr && mr.mimeType) || type || "audio/webm" });
+      if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
+      panel.classList.remove("hidden");
+      panel.innerHTML = `<div class="card mint stack"><strong>🎧 ההקלטה שלכם (${secs} שנ׳)</strong><audio controls src="${url}"></audio><p class="small" style="margin:0">עכשיו השוו לבלופ: לחצו ▶️ הקשיבו לטקסט. מה נשמע אותו דבר, ומה שונה?</p></div>`;
+      try { await saveRecording({ lessonId: C.id, title: C.L.title_he, secs, blob }); S.stats.recordings++; save(); checkBadges(); toast("ההקלטה נשמרה. אפשר לשמוע אותה גם באזור ההורים 🎧"); }
+      catch (e) { toast("ההקלטה עובדת, אבל לא הצלחתי לשמור אותה במכשיר."); }
+    };
+    hush(); t0 = Date.now(); mr.start(1000);
+    btn.textContent = "⏹️ עצירה (0:00)"; btn.classList.add("rec-on"); panel.classList.add("hidden");
+    tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); btn.textContent = `⏹️ עצירה (${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")})`; if (s >= 180 && mr.state === "recording") mr.stop(); }, 500);
+  };
+}
+
+/* ---------- the story Bloop wrote ---------- */
+SCREENS.story = () => {
+  const C = S.current; if (!C || xState(C, "story") !== "ok") return go("map");
+  const st = C.L.story, all = C.L.vocab.map((_, i) => i);
+  app.innerHTML = `<div class="stack">
+    <div class="topbar"><button class="btn icon-btn" id="bMap" aria-label="חזרה למפה">🗺️</button><div class="ttl">📜 סיפור ההמשך</div></div>
+    ${say("בלופ כתב המשך לטקסט, עם המילים החדשות שלכם (הצהובות). נסו לקרוא לבד, ואם צריך יש תרגום.", "cheer", 48)}
+    <div class="row">${tts.ok ? `<button class="btn sun" id="sPlay">▶️ הקשיבו לסיפור</button>` : ""}${st.text_he ? `<button class="btn" id="sHe" aria-pressed="false">🇮🇱 תרגום</button>` : ""}</div>
+    <div class="card"><div class="reader" id="story"><p class="ptitle">${esc(st.title_en)}</p>${textHTML(st.text_en, C.L, all)}</div></div>
+    ${st.text_he ? `<div class="card violet hidden" id="storyHe" dir="rtl">${splitParas(st.text_he).map(p => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
+    <button class="btn primary big block" id="sDone">${C.storyRead ? "חזרה למפה" : "קראתי! (+10 ⭐)"}</button>
+  </div>`;
+  $("#bMap").onclick = () => go("map");
+  const box = $("#story");
+  makePlayer(box, $("#sPlay"), "▶️ הקשיבו לסיפור");
+  box.onclick = e => { const w = e.target.closest(".w"); if (w) speak(w.dataset.say, { slow: true }); };
+  const he = $("#sHe"); if (he) he.onclick = () => { const on = he.getAttribute("aria-pressed") !== "true"; he.setAttribute("aria-pressed", on); he.classList.toggle("on", on); $("#storyHe").classList.toggle("hidden", !on); };
+  $("#sDone").onclick = () => {
+    if (!C.storyRead) { C.storyRead = true; S.xp += 10; S.stats.storyRead++; save(); checkBadges(); toast("+10 ⭐ על קריאת הסיפור"); }
+    go("map");
+  };
+};
 
 /* ---------- flashcards ---------- */
 function runCards() {
@@ -1269,6 +1703,62 @@ function runListen() {
         $("#fb").innerHTML = `<div class="feedback try">זו <span class="en">${esc(b.dataset.w)}</span>. הקשיבו שוב, אולי לאט 🐢</div>`;
       }
     });
+  }
+  draw();
+}
+
+/* ---------- say it out loud (speech recognition in the browser) ---------- */
+function runSpeak() {
+  const L = S.current.L, items = shuffle(L.vocab).slice(0, 6);
+  let i = 0, wins = 0, rec = null;
+  stopFns.push(() => { try { rec && rec.abort(); } catch (e) {} });
+  const norm = t => String(t || "").toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+  const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, k) => [k]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let x = 1; x <= a.length; x++) for (let y = 1; y <= b.length; y++) d[x][y] = Math.min(d[x - 1][y] + 1, d[x][y - 1] + 1, d[x - 1][y - 1] + (a[x - 1] === b[y - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  const heard = (alts, v) => {
+    const targets = [v.word, ...v.forms].map(norm).filter(Boolean);
+    return alts.some(a => { const n = norm(a); if (!n) return false; const ws = n.split(" ");
+      return targets.some(t => n === t || ws.includes(t) || (t.includes(" ") && n.includes(t)) || (t.length >= 5 && ws.some(x => lev(x, t) <= 1))); });
+  };
+  function draw() {
+    if (i >= items.length) { complete("speak", starsFromRatio(wins / items.length)); return; }
+    const v = items[i]; let tries = 0;
+    app.innerHTML = `${topbar("🎤 תגידו בקול", `<span class="muted small">${i + 1}/${items.length}</span>`)}${progressBar(i, items.length)}
+      <div class="stack">
+        ${say("הקשיבו לבלופ, ואז לחצו על 🎤 ותגידו את המילה בקול רם וברור.", "happy", 46)}
+        <div class="card center stack"><div class="emoji-xl">${esc(v.emoji)}</div><div class="wordbig">${esc(v.word)}</div><div class="muted">${esc(v.he)}</div></div>
+        <div class="row" style="justify-content:center">${tts.ok ? `<button class="btn big" id="kHear">🔊 בלופ אומר</button>` : ""}<button class="btn primary big" id="kMic">🎤 לחצו ותגידו</button></div>
+        <div id="fb" aria-live="polite"></div>
+        <button class="btn ghost" id="kSkip" style="justify-self:center">לדלג על המילה</button>
+      </div>`;
+    bindBack();
+    const fb = $("#fb"), mic = $("#kMic");
+    const hear = $("#kHear"); if (hear) hear.onclick = () => speak(v.word, { slow: true });
+    setTimeout(() => speak(v.word), 250);
+    const finish = (msg, kind) => {
+      fb.innerHTML = `<div class="feedback ${kind}"><strong>${msg}</strong></div><button class="btn primary block" id="nx" style="margin-top:12px">הבא</button>`;
+      mic.disabled = true; $("#nx").onclick = () => { i++; draw(); }; $("#nx").focus();
+    };
+    $("#kSkip").onclick = () => { try { rec && rec.abort(); } catch (e) {} noteWord(v.word, false); i++; draw(); };
+    mic.onclick = () => {
+      hush(); try { rec && rec.abort(); } catch (e) {}
+      rec = new SpeechRec(); rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 5;
+      mic.textContent = "🎙️ מקשיב..."; mic.classList.add("rec-on");
+      rec.onresult = e => {
+        const alts = Array.from((e.results && e.results[0]) || []).map(a => a.transcript); tries++;
+        if (heard(alts, v)) {
+          wins += tries === 1 ? 1 : tries === 2 ? 0.7 : 0.4; S.stats.spoken++; noteWord(v.word, tries === 1); save(); checkBadges(); speak(v.word);
+          finish(`${pick(PRAISE)} בלופ שמע: <span class="en">"${esc(alts[0] || v.word)}"</span>`, "good");
+        } else if (tries >= 3) { noteWord(v.word, false); finish(`שמעתי <span class="en">"${esc(alts[0] || "")}"</span>. זה בסדר גמור, ההגייה משתפרת עם הזמן. ממשיכים 💪`, "info"); }
+        else fb.innerHTML = `<div class="feedback try">שמעתי: <span class="en">"${esc(alts[0] || "")}"</span>. הקשיבו שוב לבלופ ונסו עוד פעם (${tries}/3)</div>`;
+      };
+      rec.onerror = e => {
+        const c = e && e.error;
+        fb.innerHTML = `<div class="feedback try">${c === "not-allowed" || c === "service-not-allowed" ? "צריך לאשר גישה למיקרופון כדי שבלופ יוכל להקשיב 🎙️" : c === "no-speech" ? "לא שמעתי כלום. נסו שוב, קצת יותר קרוב למיקרופון." : c === "network" ? "זיהוי הדיבור צריך אינטרנט. בדקו את החיבור ונסו שוב." : c === "aborted" ? "" : "משהו השתבש בהקשבה. נסו שוב."}</div>`;
+      };
+      rec.onend = () => { mic.textContent = "🎤 לחצו ותגידו"; mic.classList.remove("rec-on"); };
+      try { rec.start(); } catch (e) { rec.onend(); }
+    };
   }
   draw();
 }
@@ -1487,6 +1977,7 @@ SCREENS.finish = () => {
       <div class="row" style="justify-content:center"><span class="stat">⭐ ${stars}/${max} כוכבים</span><span class="stat">📚 ${L.vocab.length} מילים חדשות</span><span class="stat">🔥 ${S.streak.count} ${S.streak.count === 1 ? "יום" : "ימים"} ברצף</span></div>
       <p>המילים נשמרו אצלכם ב"המילים שלי", ומחר הן יחכו לכם בחזרה היומית 🧠. נסו לתפוס אחת מהן השבוע בשיר, בסרטון או במשחק, זה הכי מחזק את הזיכרון.</p>
     </div>
+    ${xState(C, "story") === "ok" ? `<button class="btn primary block big" id="fStory">📜 בלופ כתב לכם סיפור המשך!</button>` : xState(C, "story") === "load" ? `<p class="muted small center">📜 בלופ עוד כותב לכם סיפור המשך. הוא יחכה לכם במפה.</p>` : ""}
     ${shopHint() ? `<button class="btn sun block" id="fShop">🛍️ יש לכם ${balance()} כוכבים. אולי משהו חדש לבלופ?</button>` : ""}
     <div class="wordlist">${L.vocab.map(v => `<div class="wordrow"><span>${esc(v.emoji)}</span><span class="grow"><span class="w-en">${esc(v.word)}</span> · ${esc(v.he)}</span>${tts.ok ? `<button class="btn icon-btn" data-say="${esc(v.word)}" aria-label="השמעה">🔊</button>` : ""}</div>`).join("")}</div>
     ${bonus.length ? `<button class="btn sun block big" id="fBonus">יש עוד ${bonus.length} תחנות בונוס 🎁</button>` : ""}
@@ -1496,6 +1987,7 @@ SCREENS.finish = () => {
   $$("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
   const fb = $("#fBonus"); if (fb) fb.onclick = () => go("map");
   const fs = $("#fShop"); if (fs) fs.onclick = () => go("wardrobe");
+  const fy = $("#fStory"); if (fy) fy.onclick = () => go("story");
   $("#fNew").onclick = () => { S.current = null; S.currentId = null; save(); go("home"); };
   $("#fHome").onclick = () => go("home");
   confetti();
@@ -1552,15 +2044,17 @@ SCREENS.bank = () => {
   app.innerHTML = `<div class="stack">
     <div class="topbar"><button class="btn icon-btn" id="bHome" aria-label="למסך הבית">🏠</button><div class="ttl">📚 המילים שלי</div><span class="stat">${words.length}</span></div>
     ${words.length ? `${words.length >= 4 ? `<button class="btn sun big block" id="bPractice">🧩 תרגול זוגות מהיר</button>` : `<p class="muted">עוד ${4 - words.length} מילים ואפשר לתרגל כאן במשחק זוגות.</p>`}
-      <p class="small muted">🌱 מילה חדשה · 🌿 בדרך · 🌳 נשלטת. כל חזרה יומית מצליחה מגדלת אותה.</p>
+      <p class="small muted">🌱 מילה חדשה · 🌿 בדרך · 🌳 נשלטת. כל חזרה יומית מצליחה מגדלת אותה.<br>שמעתם מילה מהרשימה בשיר, במשחק או בשלט? לחצו 🎣 וקבלו 5 ⭐</p>
       <div class="wordlist">${words.map(w => `<div class="wordrow"><span>${esc(w.emoji || "✨")}</span><span class="lvl" title="רמה ${w.box || 1} מתוך 5">${lvlIcon(w)}</span><span class="grow"><span class="w-en">${esc(w.word)}</span> · ${esc(w.he)}<br><span class="small muted en">${esc(w.from || "")}</span></span>
         ${tts.ok ? `<button class="btn icon-btn" data-say="${esc(w.word)}" aria-label="השמעה">🔊</button>` : ""}
+        ${w.caught ? `<span class="lvl" title="נתפסה ${esc(w.caught.where)}">🎣</span>` : `<button class="btn icon-btn" data-catch="${esc(w.word.toLowerCase())}" aria-label="תפסתי את ${esc(w.word)} בעולם">🎣</button>`}
         <button class="btn icon-btn" data-del="${esc(w.word.toLowerCase())}" aria-label="מחיקת ${esc(w.word)}">🗑️</button></div>`).join("")}</div>`
       : say("עוד אין כאן מילים. כל משימה שתסיימו תוסיף לכאן את המילים החדשות שלה.", "happy", 56)}
   </div>`;
   $("#bHome").onclick = () => go("home");
   $$("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
   $$("[data-del]").forEach(b => b.onclick = () => { delete S.bank[b.dataset.del]; save(); render(); });
+  $$("[data-catch]").forEach(b => b.onclick = () => { const w = S.bank[b.dataset.catch]; if (w) catchWord(w, () => render()); });
   const p = $("#bPractice"); if (p) p.onclick = () => { view = { name: "practice" }; runMatch(words.map(w => ({ word: w.word, he: w.he })), null); };
 };
 SCREENS.practice = () => go("bank");
@@ -1614,7 +2108,8 @@ SCREENS.review = () => {
   function end() {
     const firstToday = S.reviewDone !== today();
     S.reviewDone = today(); touchStreak();
-    const bonus = firstToday ? 10 : 0; S.xp += bonus; save();
+    if (firstToday) S.stats.reviewsDone++;
+    const bonus = firstToday ? 10 : 0; S.xp += bonus; save(); checkGoal(); checkBadges();
     const n = firstIds.size, hint = shopHint();
     overlay(`<div class="stack">
       <div style="display:flex;justify-content:center">${bloop("cheer", 96, reduceMotion ? "" : "pop")}</div>
@@ -1638,7 +2133,11 @@ SCREENS.wardrobe = () => {
   const tr = view.try && LOOK[view.try.cat].find(x => x.id === view.try.id);
   const look = tr ? { ...eq, [view.try.cat]: tr.id } : eq;
   let stageInfo;
-  if (tr) {
+  if (tr && tr.boss) {
+    stageInfo = `<div><strong style="font-size:1.15rem">${esc(tr.name)}</strong> · 👾 פרס בוס</div>
+      <div class="small muted">את הפריט הזה אי אפשר לקנות. מקבלים אותו רק כשמנצחים את הבוס של השבוע!</div>
+      <button class="btn ghost" id="wCancel">סגירה</button>`;
+  } else if (tr) {
     stageInfo = `<div><strong style="font-size:1.15rem">${esc(tr.name)}</strong> · ⭐ ${tr.price}</div>
       ${bal >= tr.price ? `<button class="btn primary" id="wBuy">לקנות ב-${tr.price} ⭐</button>`
         : `<div class="small muted">חסרים עוד ${tr.price - bal} כוכבים. חזרה יומית או משימה יביאו אותם!</div>`}
@@ -1652,7 +2151,7 @@ SCREENS.wardrobe = () => {
       const on = eq[cat] === it.id, mine = owns(cat, it), trying = tr && view.try.cat === cat && tr.id === it.id;
       return `<button class="wtile ${on ? "on" : ""} ${trying ? "try" : ""}" data-it="${it.id}" aria-label="${esc(it.name)}${on ? ", לבוש" : mine ? ", שלכם" : `, ${it.price} כוכבים`}">
         ${bloop("happy", 58, "", { ...eq, [cat]: it.id })}<span>${esc(it.name)}</span>
-        <span class="pr">${on ? "✓ לבוש" : mine ? "שלכם" : `⭐ ${it.price}`}</span></button>`;
+        <span class="pr">${on ? "✓ לבוש" : mine ? "שלכם" : it.boss ? "👾 פרס בוס" : `⭐ ${it.price}`}</span></button>`;
     }).join("")}</div>
     <p class="small muted center">כוכבים מרוויחים בתחנות, במשימות ובחזרה היומית.</p>
   </div>`;
@@ -1666,8 +2165,8 @@ SCREENS.wardrobe = () => {
   });
   const cn = $("#wCancel"); if (cn) cn.onclick = () => { view = { name: "wardrobe", cat }; render(); };
   const by = $("#wBuy"); if (by) by.onclick = () => {
-    if (balance() < tr.price) return;
-    S.spent += tr.price; S.wardrobe.owned.push(view.try.cat + ":" + tr.id); eq[view.try.cat] = tr.id; save();
+    if (tr.boss || balance() < tr.price) return;
+    S.spent += tr.price; S.wardrobe.owned.push(view.try.cat + ":" + tr.id); eq[view.try.cat] = tr.id; save(); checkBadges();
     view = { name: "wardrobe", cat, bought: true }; render(); confetti();
   };
 };
@@ -1767,6 +2266,14 @@ SCREENS.parent = () => {
       ${recent.length ? `<div class="wordlist">${recent.map(r => `<div class="wordrow"><span>${esc(r.L.emoji)}</span><span class="grow">${esc(r.L.title_he)}<br><span class="small muted">${r.path.filter(x => r.progress[x]).length}/${r.path.length} תחנות · ⭐ ${r.path.reduce((a, x) => a + (r.progress[x] || 0), 0)} · ${daysAgo(r.played || r.created)}</span></span>${r.finished ? `<span class="badge">🏆</span>` : ""}</div>`).join("")}</div>`
         : `<p class="muted" style="margin:0">עוד לא נבנו משימות מטקסטים אמיתיים.</p>`}
     </div>
+    <div class="card stack">
+      <h3>🎙️ הקלטות קריאה</h3>
+      <div id="recList" class="small muted">טוען…</div>
+    </div>
+    <div class="card stack">
+      <h3>הישגים</h3>
+      <div class="xrow"><span class="xchip">🏅 ${Object.keys(S.badges).length}/${BADGES.length} תגים</span><span class="xchip">🎣 ${S.stats.caught} ${S.stats.caught === 1 ? "מילה נתפסה" : "מילים נתפסו"} בעולם</span><span class="xchip">🌧️ שיא בגשם מילים: ${S.stats.rainBest}</span><span class="xchip">👾 ${S.stats.bossWins} ניצחונות על הבוס</span><span class="xchip">🗣️ ${S.stats.spoken} מילים בהגייה</span>${S.goal ? `<span class="xchip">🎯 השבוע: ${Math.min(goalProgress(), S.goal)}/${S.goal} ימים</span>` : ""}</div>
+    </div>
     <button class="btn" id="pChange">🔒 החלפת קוד הורים</button>
   </div>`;
   bindHome();
@@ -1774,6 +2281,300 @@ SCREENS.parent = () => {
   const show = i => { $$("#chart .col").forEach(c => c.classList.toggle("sel", +c.dataset.i === i)); $("#readout").textContent = detail(days[i]); };
   $$("#chart .col").forEach(c => { const i = +c.dataset.i; c.onclick = c.onfocus = c.onpointerenter = () => show(i); });
   $("#pChange").onclick = () => { view = { name: "parent", reset: true }; render(); };
+  const urls = []; stopFns.push(() => urls.forEach(u => URL.revokeObjectURL(u)));
+  recDB.all().then(list => {
+    const box = $("#recList"); if (!box) return;
+    list.sort((a, b) => b.at - a.at);
+    if (!list.length) { box.textContent = "עוד אין הקלטות. בתחנת הקריאה יש כפתור 🎙️ להקליט את עצמי."; return; }
+    box.className = "stack";
+    box.innerHTML = list.map(r => { const u = URL.createObjectURL(r.blob); urls.push(u);
+      return `<div class="stack" style="gap:4px"><div class="spread"><span><strong>${esc(r.title || "")}</strong> <span class="small muted">· ${fmtDate(r.date)} · ${r.secs} שנ׳</span></span><button class="btn icon-btn" data-rdel="${esc(r.id)}" aria-label="מחיקת ההקלטה">🗑️</button></div><audio controls preload="none" src="${u}"></audio></div>`; }).join("");
+    $$("[data-rdel]", box).forEach(b => b.onclick = async () => { await recDB.del(b.dataset.rdel); render(); });
+  }).catch(() => { const box = $("#recList"); if (box) box.textContent = "לא הצלחתי לקרוא את ההקלטות במכשיר הזה."; });
+};
+
+/* ---------- badges and weekly goal ---------- */
+SCREENS.badges = () => {
+  const nb = Object.keys(S.badges).length;
+  app.innerHTML = `<div class="stack">
+    <div class="topbar"><button class="btn icon-btn" id="bBack" aria-label="למשחקים">🎮</button><div class="ttl">🏅 תגים ויעד שבועי</div><span class="stat">${nb}/${BADGES.length}</span></div>
+    <div class="card stack">
+      <h3>🎯 היעד השבועי</h3>
+      <p class="small muted" style="margin:0">בכמה ימים בשבוע תתאמנו? יום נספר כשמתרגלים לפחות דקה, עושים תחנה או חזרה יומית. מי שעומד ביעד מקבל 30 ⭐.</p>
+      <div class="row" role="group" aria-label="יעד שבועי">${[0, 3, 4, 5, 6, 7].map(d => `<button class="chip" data-goal="${d}" aria-pressed="${S.goal === d}">${d ? `${d} ימים` : "בלי יעד"}</button>`).join("")}</div>
+      ${S.goal ? goalLine() : ""}
+    </div>
+    <h3>התגים שלכם</h3>
+    <div class="wgrid">${BADGES.map(b => { const got = S.badges[b.id]; return `<div class="wtile ${got ? "on" : ""}" style="cursor:default${got ? "" : ";opacity:.65"}"><span style="font-size:2rem;${got ? "" : "filter:grayscale(1)"}" aria-hidden="true">${b.icon}</span><span>${esc(b.name)}</span><span class="pr">${got ? `✓ ${fmtDate(got)}` : esc(b.how)}</span></div>`; }).join("")}</div>
+    <p class="small muted center">כל תג חדש שווה 10 ⭐</p>
+  </div>`;
+  $("#bBack").onclick = () => go("games");
+  $$("[data-goal]").forEach(b => b.onclick = () => { S.goal = +b.dataset.goal; save(); checkGoal(); render(); });
+};
+
+/* ---------- games hub ---------- */
+SCREENS.games = () => {
+  const bankN = Object.keys(S.bank).length, rainN = rainPool().length;
+  const dow = new Date().getDay(), beaten = S.stats.bossWeek === weekId();
+  const bossLine = bankN < 6 ? `עוד ${6 - bankN} מילים בבנק והבוס יופיע` : !bossOpen() ? `הבוס מגיע ${4 - dow === 1 ? "מחר" : `בעוד ${4 - dow} ימים`} (ביום חמישי)` : beaten ? "ניצחתם את הבוס של השבוע! 🏆" : "הבוס כאן! נצחו אותו לפני מוצאי שבת";
+  const nb = Object.keys(S.badges).length;
+  app.innerHTML = `<div class="stack">
+    <div class="topbar"><button class="btn icon-btn" id="bHome" aria-label="למסך הבית">🏠</button><div class="ttl">🎮 משחקים ואתגרים</div><span class="stat">⭐ ${balance()}</span></div>
+    ${say("כל המשחקים כאן משתמשים במילים שכבר למדתם. כל משחק מחזק אותן עוד קצת 💪", "happy", 48)}
+    <button class="card hubcard" id="gRain" ${rainN < 4 ? "disabled" : ""}><span class="big" aria-hidden="true">🌧️</span><span style="flex:1"><strong>גשם מילים</strong><br><span class="small muted">${rainN < 4 ? "צריך לפחות 4 מילים. סיימו תחנת כרטיסים במשימה" : `מילים נופלות, תפסו את הפירוש לפני שהן נוחתות · השיא שלכם: ${S.stats.rainBest || 0}`}</span></span></button>
+    <button class="card hubcard" id="gBoss" ${bankN < 6 ? "disabled" : ""}><span class="big" aria-hidden="true">👾</span><span style="flex:1"><strong>הבוס של השבוע</strong><br><span class="small muted">${bossLine}</span></span></button>
+    <button class="card hubcard" id="gBadges"><span class="big" aria-hidden="true">🏅</span><span style="flex:1"><strong>תגים ויעד שבועי</strong><br><span class="small muted">${nb} מתוך ${BADGES.length} תגים${S.goal ? ` · יעד: ${S.goal} ימים בשבוע` : " · עוד לא בחרתם יעד"}</span></span></button>
+    <button class="card hubcard" id="gGarden"><span class="big" aria-hidden="true">🌳</span><span style="flex:1"><strong>הגן של בלופ</strong><br><span class="small muted">כל מילה היא צמח שגדל עם החזרות</span></span></button>
+  </div>`;
+  $("#bHome").onclick = () => go("home");
+  $("#gRain").onclick = () => go("rain");
+  $("#gBoss").onclick = () => go("boss");
+  $("#gBadges").onclick = () => go("badges");
+  $("#gGarden").onclick = () => go("garden");
+};
+
+/* ---------- word rain ---------- */
+function rainPool() {
+  const bank = Object.values(S.bank).filter(w => w.word && w.he);
+  if (bank.length >= 4) return bank;
+  const L = S.current && S.current.L;
+  return L && L.vocab.length >= 4 ? L.vocab : bank;
+}
+SCREENS.rain = () => {
+  const pool = rainPool();
+  if (pool.length < 4) { go("games"); return; }
+  const head = `<div class="topbar"><button class="btn icon-btn" id="bBack" aria-label="למשחקים">🎮</button><div class="ttl">🌧️ גשם מילים</div><span class="stat">🏆 ${S.stats.rainBest || 0}</span></div>`;
+  app.innerHTML = `<div class="stack">${head}
+    <div class="card stack center">
+      <div style="font-size:3rem" aria-hidden="true">🌧️</div>
+      <h2>תפסו את המילים לפני שהן נוחתות!</h2>
+      <p>מילה באנגלית נופלת מלמעלה. לחצו על הפירוש שלה בעברית לפני שהיא מגיעה לדשא. יש לכם 3 ❤️, ומדי פעם הגשם מתחזק.</p>
+      <button class="btn primary big block" id="rGo">▶️ להתחיל</button>
+    </div></div>`;
+  $("#bBack").onclick = () => go("games");
+  $("#rGo").onclick = play;
+  function play() {
+    let score = 0, lives = 3, cur = null, last = null, t0 = 0, fall = 7000, raf = 0, busy = false, pausedAt = 0;
+    app.innerHTML = `<div class="stack">${head}
+      <div class="hud"><span id="rLives" aria-label="חיים">❤️❤️❤️</span><span id="rScore">0 נקודות</span></div>
+      <div class="rainbox" id="rBox"><div class="drop" id="rDrop"></div></div>
+      <div class="rainopts" id="rOpts"></div></div>`;
+    $("#bBack").onclick = () => go("games");
+    const box = $("#rBox"), drop = $("#rDrop");
+    const onVis = () => { if (document.hidden) pausedAt = performance.now(); else if (pausedAt) { t0 += performance.now() - pausedAt; pausedAt = 0; } };
+    document.addEventListener("visibilitychange", onVis);
+    stopFns.push(() => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onVis); });
+    const hud = () => { $("#rLives").textContent = "❤️".repeat(lives) + "🤍".repeat(3 - lives); $("#rScore").textContent = `${score} נקודות`; };
+    function next() {
+      busy = false; let w;
+      do { w = pick(pool); } while (pool.length > 1 && w === last);
+      cur = last = w;
+      const others = shuffle(pool.filter(x => x !== w && x.he !== w.he)).slice(0, 3);
+      const opts = shuffle([w, ...others]);
+      $("#rOpts").innerHTML = opts.map((o, k) => `<button class="btn opt" data-k="${k}">${esc(o.he)}</button>`).join("");
+      $$("#rOpts .btn").forEach(b => b.onclick = () => answer(opts[+b.dataset.k] === w, b));
+      drop.className = "drop"; drop.textContent = w.word;
+      const maxX = Math.max(0, box.clientWidth - drop.offsetWidth - 8);
+      drop.style.left = Math.round(4 + Math.random() * maxX) + "px";
+      fall = Math.max(2400, 7000 - Math.floor(score / 3) * 450);
+      t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    }
+    function loop(now) {
+      if (busy) return;
+      if (pausedAt) { raf = requestAnimationFrame(loop); return; }
+      const prog = (now - t0) / fall, maxY = box.clientHeight - drop.offsetHeight - 12;
+      drop.style.transform = `translateY(${Math.max(0, Math.min(1, prog)) * maxY}px)`;
+      if (prog >= 1) { lose(null); return; }
+      raf = requestAnimationFrame(loop);
+    }
+    function reveal() { $$("#rOpts .btn").forEach(x => { x.disabled = true; if (x.textContent === cur.he) x.classList.add("right"); }); }
+    function answer(ok, b) {
+      if (busy) return;
+      if (ok) {
+        busy = true; cancelAnimationFrame(raf); score++; noteWord(cur.word, true); hud();
+        drop.classList.add("hit"); b.classList.add("right"); speak(cur.word);
+        setTimeout(next, 450);
+      } else { b.classList.add("wrong"); lose(b); }
+    }
+    function lose(b) {
+      busy = true; cancelAnimationFrame(raf); lives--; noteWord(cur.word, false); hud();
+      drop.classList.add("miss"); reveal(); speak(cur.word);
+      const card = box; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      setTimeout(() => lives > 0 ? next() : over(), 1100);
+    }
+    function over() {
+      const d = logDay(), room = Math.max(0, 30 - (d.rainStars || 0)), earned = Math.min(15, Math.floor(score / 2), room);
+      const best = score > (S.stats.rainBest || 0);
+      if (best) S.stats.rainBest = score;
+      S.stats.rainGames++; d.rainStars = (d.rainStars || 0) + earned; S.xp += earned; save(); checkBadges();
+      overlay(`<div class="stack">
+        <div style="display:flex;justify-content:center">${bloop(best ? "cheer" : "happy", 90)}</div>
+        <h2>${best ? "שיא חדש! 🏆" : "המשחק נגמר"}</h2>
+        <p style="font-size:1.3rem;font-weight:700;margin:0">${score} נקודות</p>
+        <p class="muted" style="margin:0">השיא שלכם: ${S.stats.rainBest}</p>
+        ${earned ? `<div class="row" style="justify-content:center"><span class="stat">⭐ +${earned}</span></div>` : room === 0 ? `<p class="small muted">היום כבר צברתם את כל הכוכבים מגשם המילים. מחר אפשר עוד!</p>` : ""}
+        <button class="btn primary block" id="oAgain">🔁 עוד משחק</button>
+        <button class="btn block" id="oGames">למשחקים</button></div>`, el => {
+        $("#oAgain", el).onclick = () => { closeOverlay(); runStops(); play(); };
+        $("#oGames", el).onclick = () => { closeOverlay(); go("games"); };
+      });
+      if (best && !reduceMotion) confetti();
+    }
+    hud(); next();
+  }
+};
+
+/* ---------- the weekly boss ---------- */
+const BOSS_PRIZES = [["hat", "pirate"], ["acc", "stars"], ["color", "galaxy"], ["hat", "knight"]];
+function bossSVG(mood = "angry", size = 130) {
+  let d = ""; const n = 14;
+  for (let k = 0; k < n * 2; k++) { const a = -Math.PI / 2 + k * Math.PI / n, r = k % 2 ? 36 : 44; d += (k ? "L" : "M") + (50 + r * Math.cos(a)).toFixed(1) + " " + (54 + r * Math.sin(a)).toFixed(1) + " "; }
+  const ink = "#1D1B4B";
+  const eyes = mood === "down"
+    ? `<path d="M31 42 l10 10 M41 42 l-10 10 M59 42 l10 10 M69 42 l-10 10" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`
+    : `<circle cx="37" cy="48" r="8" fill="#fff"/><circle cx="63" cy="48" r="8" fill="#fff"/><circle cx="${mood === "hit" ? 35 : 38}" cy="49" r="3.8" fill="${ink}"/><circle cx="${mood === "hit" ? 61 : 64}" cy="49" r="3.8" fill="${ink}"/>
+       <path d="M27 36 L45 42 M73 36 L55 42" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+  const mouth = mood === "down" ? `<path d="M38 72 Q44 66 50 72 Q56 78 62 72" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    : `<path d="M35 68 Q50 80 65 68 Z" fill="${ink}"/><path d="M41 69 L44 74 L47 70 M53 70 L56 74 L59 69" fill="#fff"/>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><path d="${d}Z" fill="#2E9E8F" stroke="var(--edge)" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="64" rx="22" ry="16" fill="#7ED6C8" opacity=".7"/>${eyes}${mouth}</svg>`;
+}
+function bossWords() {
+  const wk = weekId(), all = Object.values(S.bank);
+  const week = all.filter(w => (w.added || "") >= wk || (w.last || "") >= wk);
+  return shuffle(week).concat(shuffle(all.filter(w => !week.includes(w)))).slice(0, 10);
+}
+SCREENS.boss = () => {
+  const all = Object.values(S.bank);
+  if (all.length < 6) { go("games"); return; }
+  const beaten = S.stats.bossWeek === weekId();
+  const head = `<div class="topbar"><button class="btn icon-btn" id="bBack" aria-label="למשחקים">🎮</button><div class="ttl">👾 הבוס של השבוע</div></div>`;
+  if (!bossOpen()) {
+    const left = 4 - new Date().getDay();
+    app.innerHTML = `<div class="stack">${head}<div class="card boss-stage">${bossSVG("angry", 120)}
+      <h2>מפלצת הבלבול ישנה עכשיו 😴</h2><p>היא מתעוררת ${left === 1 ? "מחר" : `בעוד ${left} ימים`}, ביום חמישי. עד אז, תתאמנו על המילים של השבוע!</p></div></div>`;
+    $("#bBack").onclick = () => go("games"); return;
+  }
+  app.innerHTML = `<div class="stack">${head}
+    <div class="card boss-stage">${bossSVG("angry", 130)}
+      <h2>מפלצת הבלבול</h2>
+      <div class="bubble" style="flex:none">${beaten ? "שוב אתם?! כבר ניצחתם אותי השבוע... אבל בואו, אני מוכנה לסיבוב נוסף!" : "חה חה! אני אבלבל לכם את כל המילים של השבוע! אין לכם סיכוי!"}</div>
+      <p class="small muted">${beaten ? "סיבוב בשביל הכבוד, בלי פרס." : "כל תשובה נכונה מורידה לה חיים. כל טעות עולה לכם ❤️. נצחו וקבלו פריט מיוחד לבלופ!"}</p>
+      <button class="btn primary big block" id="bFight">⚔️ להילחם</button></div></div>`;
+  $("#bBack").onclick = () => go("games");
+  $("#bFight").onclick = fight;
+  function fight() {
+    const words = bossWords(), hpMax = words.length;
+    let hp = hpMax, hearts = 3, k = 0;
+    const types = ["en2he", "he2en"].concat(tts.ok ? ["listen"] : []);
+    function draw() {
+      const w = words[k], type = pick(types);
+      const pool = all.filter(x => x !== w && x.word.toLowerCase() !== w.word.toLowerCase() && x.he !== w.he);
+      const opts = shuffle([w, ...shuffle(pool).slice(0, 3)]), heOpts = type === "en2he";
+      const prompt = type === "en2he" ? `<div class="muted">מה הפירוש?</div><div class="wordbig">${esc(w.word)}</div>`
+        : type === "he2en" ? `<div class="muted">איך אומרים באנגלית?</div><div style="font-size:1.7rem;font-weight:700">${esc(w.emoji || "")} ${esc(w.he)}</div>`
+        : `<div class="muted">הקשיבו. איזו מילה זו?</div><div><button class="btn sun big" id="bSay">🔊 שוב</button></div>`;
+      app.innerHTML = `<div class="stack">${head}
+        <div class="card boss-stage"><div id="bossFace">${bossSVG("angry", 96)}</div>
+          <div class="hp" role="progressbar" aria-label="החיים של הבוס" aria-valuemin="0" aria-valuemax="${hpMax}" aria-valuenow="${hp}"><i style="width:${hp / hpMax * 100}%"></i></div>
+          <div class="hearts" aria-label="החיים שלכם">${"❤️".repeat(hearts)}${"🤍".repeat(3 - hearts)}</div></div>
+        <div class="card center stack">${prompt}</div>
+        <div class="opts">${opts.map((o, j) => `<button class="btn opt ${heOpts ? "" : "en"}" data-k="${j}">${esc(heOpts ? o.he : o.word)}</button>`).join("")}</div>
+        <div id="fb" aria-live="polite"></div></div>`;
+      $("#bBack").onclick = () => go("games");
+      if (type !== "he2en") setTimeout(() => speak(w.word), 250);
+      const sb = $("#bSay"); if (sb) sb.onclick = () => speak(w.word);
+      $$(".opt").forEach(b => b.onclick = () => {
+        const ok = opts[+b.dataset.k] === w;
+        $$(".opt").forEach(x => { x.disabled = true; if (opts[+x.dataset.k] === w) x.classList.add("right"); else if (x !== b) x.classList.add("dim"); });
+        noteWord(w.word, ok); speak(w.word);
+        if (ok) { hp--; $("#bossFace").innerHTML = bossSVG(hp ? "hit" : "down", 96); $("#bossFace").classList.add("hurt"); }
+        else { b.classList.add("wrong"); hearts--; const h = $(".hearts"); h.classList.add("hurt"); }
+        $(".hp > i").style.width = (hp / hpMax * 100) + "%";
+        $(".hearts").textContent = "❤️".repeat(hearts) + "🤍".repeat(3 - hearts);
+        k++;
+        const done = hp === 0 || hearts === 0 || k >= words.length;
+        $("#fb").innerHTML = `<div class="feedback ${ok ? "good" : "info"}"><strong>${ok ? pick(["💥 בום! פגיעה ישירה!", "💥 אאוץ'! הבוס מתנדנד!", "💥 יש! עוד מכה!"]) : "אוי! הבוס חטף לכם לב 💔"}</strong><p style="margin:.35em 0 0"><span class="en" style="font-weight:700">${esc(w.word)}</span> = ${esc(w.he)}</p></div>
+          <button class="btn primary block" id="nx" style="margin-top:12px">${done ? "מה קרה?" : "הבא"}</button>`;
+        $("#nx").onclick = () => { hush(); done ? end(hp === 0) : draw(); }; $("#nx").focus();
+      });
+    }
+    function end(won) {
+      if (!won) {
+        app.innerHTML = `<div class="stack">${head}<div class="card boss-stage">${bossSVG("angry", 110)}
+          <h2>הבוס ניצח הפעם...</h2><p>אבל היא כבר עייפה! נשארו לה ${hp} מתוך ${hpMax} חיים. נסו שוב, הפעם זה שלכם 💪</p>
+          <button class="btn primary big block" id="bAgain">⚔️ עוד ניסיון</button><button class="btn block" id="bOut">למשחקים</button></div></div>`;
+        $("#bBack").onclick = $("#bOut").onclick = () => go("games"); $("#bAgain").onclick = fight; return;
+      }
+      let prize = null, bonus = 0;
+      if (!beaten) {
+        S.stats.bossWins++; S.stats.bossWeek = weekId();
+        const pz = BOSS_PRIZES.find(([c, id]) => !S.wardrobe.owned.includes(c + ":" + id));
+        if (pz) { S.wardrobe.owned.push(pz[0] + ":" + pz[1]); prize = { cat: pz[0], it: LOOK[pz[0]].find(x => x.id === pz[1]) }; }
+        else { bonus = 50; S.xp += 50; }
+        touchStreak(); save(); checkBadges();
+      }
+      const look = prize ? { ...S.wardrobe.equip, [prize.cat]: prize.it.id } : S.wardrobe.equip;
+      app.innerHTML = `<div class="stack">${head}<div class="card boss-stage">
+        <div class="row" style="justify-content:center;gap:4px">${bossSVG("down", 80)}${bloop("cheer", 110, reduceMotion ? "" : "pop", look)}</div>
+        <h2>ניצחתם את מפלצת הבלבול! 🏆</h2>
+        ${beaten ? `<p>עוד ניצחון בשביל הכבוד. הבוס הבא מגיע ביום חמישי הבא.</p>`
+          : prize ? `<p>הפרס שלכם: <strong>${esc(prize.it.name)}</strong> לבלופ! את הפריט הזה אי אפשר לקנות בחנות.</p><button class="btn primary block" id="bWear">ללבוש עכשיו 👑</button>`
+          : `<p>כבר יש לכם את כל פרסי הבוס, אז קיבלתם 50 ⭐!</p>`}
+        <button class="btn block" id="bOut">למשחקים</button></div></div>`;
+      $("#bBack").onclick = $("#bOut").onclick = () => go("games");
+      const wr = $("#bWear"); if (wr) wr.onclick = () => { S.wardrobe.equip[prize.cat] = prize.it.id; save(); go("wardrobe", { cat: prize.cat }); };
+      confetti();
+    }
+    draw();
+  }
+};
+
+/* ---------- Bloop's garden ---------- */
+function plantSVG(stage, thirsty, size = 64) {
+  const leaf = thirsty ? "#B9C24A" : "#3DBE6A", dark = thirsty ? "#8C9A2E" : "#2A9A52", trunk = "#9A6A3A", E2 = 'stroke="var(--edge)" stroke-width="2"';
+  const pot = `<path d="M17 46 H43 L40 58 H20 Z" fill="#E0814B" stroke="var(--edge)" stroke-width="2.5" stroke-linejoin="round"/><rect x="15" y="42" width="30" height="5.5" rx="2" fill="#F09A62" stroke="var(--edge)" stroke-width="2.5"/>`;
+  const plants = {
+    1: `<path d="M30 42 V35" stroke="${dark}" stroke-width="3" stroke-linecap="round"/><ellipse cx="25.5" cy="34" rx="5" ry="2.8" transform="rotate(-25 25.5 34)" fill="${leaf}" ${E2}/><ellipse cx="34.5" cy="34" rx="5" ry="2.8" transform="rotate(25 34.5 34)" fill="${leaf}" ${E2}/>`,
+    2: `<path d="M30 42 V25" stroke="${dark}" stroke-width="3" stroke-linecap="round"/><ellipse cx="24.5" cy="35" rx="6" ry="3.2" transform="rotate(-25 24.5 35)" fill="${leaf}" ${E2}/><ellipse cx="35.5" cy="31" rx="6" ry="3.2" transform="rotate(25 35.5 31)" fill="${leaf}" ${E2}/><ellipse cx="25.5" cy="26" rx="5" ry="2.8" transform="rotate(-30 25.5 26)" fill="${leaf}" ${E2}/><circle cx="30" cy="23" r="3" fill="${leaf}" ${E2}/>`,
+    3: `<path d="M30 42 V31" stroke="${trunk}" stroke-width="3.5" stroke-linecap="round"/><circle cx="22.5" cy="30" r="8.5" fill="${leaf}" ${E2}/><circle cx="37.5" cy="30" r="8.5" fill="${leaf}" ${E2}/><circle cx="30" cy="22" r="9.5" fill="${leaf}" ${E2}/>`,
+    4: `<rect x="27.5" y="24" width="5" height="19" rx="2" fill="${trunk}" ${E2}/><circle cx="30" cy="19" r="13.5" fill="${leaf}" ${E2}/><path d="M23 14 Q27 10 32 11" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".5"/>`,
+    5: `<rect x="27.5" y="25" width="5" height="18" rx="2" fill="${trunk}" ${E2}/><circle cx="30" cy="17" r="15.5" fill="${leaf}" ${E2}/>${[[22, 12], [36, 9], [39, 21], [24, 24], [30, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${thirsty ? "#C9A15A" : "#FF6B6B"}" stroke="var(--edge)" stroke-width="1.2"/>`).join("")}`,
+  };
+  const st = Math.max(1, Math.min(5, stage || 1));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 60 60" aria-hidden="true"><g ${thirsty ? 'transform="rotate(-7 30 43)"' : ""}>${plants[st]}</g>${pot}</svg>`;
+}
+SCREENS.garden = () => {
+  const t = today();
+  const words = Object.values(S.bank).sort((a, b) => (b.box || 1) - (a.box || 1) || a.word.localeCompare(b.word));
+  const thirsty = words.filter(w => (w.due || t) <= t);
+  const c = { l: words.filter(w => (w.box || 1) >= 5).length, m: words.filter(w => (w.box || 1) >= 3 && (w.box || 1) <= 4).length, s: words.filter(w => (w.box || 1) <= 2).length };
+  app.innerHTML = `<div class="stack">
+    <div class="topbar"><button class="btn icon-btn" id="bHome" aria-label="למסך הבית">🏠</button><div class="ttl">🌳 הגן של בלופ</div><span class="stat">${words.length} 🌱</span></div>
+    ${words.length ? say("כל מילה שלמדתם היא צמח בגן. כל חזרה נכונה מגדלת אותו: נבט, שיח, ואז עץ עם פירות!", "happy", 48)
+      : say("הגן עוד ריק. כל מילה שתלמדו במשימה תהיה כאן צמח קטן שיגדל איתכם.", "happy", 56)}
+    ${words.length ? `<div class="xrow"><span class="xchip ok">🌳 ${c.l} עצים</span><span class="xchip">🌿 ${c.m} שיחים</span><span class="xchip">🌱 ${c.s} נבטים</span></div>` : ""}
+    ${thirsty.length && words.length >= 4 ? `<button class="card hubcard review-card" id="bWater"><span class="big" aria-hidden="true">💧</span><span style="flex:1"><strong>${thirsty.length === 1 ? "צמח אחד צמא" : `${thirsty.length} צמחים צמאים`}</strong><br><span class="small">החזרה היומית משקה אותם</span></span><span aria-hidden="true">◀</span></button>` : ""}
+    ${words.length ? `<div class="garden">${words.map(w => `<button class="plant" data-w="${esc(w.word.toLowerCase())}" aria-label="${esc(w.word)}, רמה ${w.box || 1}${(w.due || t) <= t ? ", צמא" : ""}">
+        ${(w.due || t) <= t ? `<span class="thirst" aria-hidden="true">💧</span>` : ""}${plantSVG(w.box || 1, (w.due || t) <= t)}<span class="pl">${esc(w.word)}</span></button>`).join("")}</div>` : ""}
+  </div>`;
+  $("#bHome").onclick = () => go("home");
+  const wt = $("#bWater"); if (wt) wt.onclick = () => go("review");
+  $$(".plant").forEach(b => b.onclick = () => {
+    const w = S.bank[b.dataset.w]; if (!w) return;
+    const lvl = w.box || 1, due = w.due || t;
+    const back = document.createElement("div"); back.className = "sheet-back"; back.id = "ov";
+    back.innerHTML = `<div class="card sheet stack" role="dialog" aria-modal="true" aria-label="${esc(w.word)}">
+      <div class="spread"><span class="wordbig">${esc(w.emoji || "✨")} ${esc(w.word)}</span>${plantSVG(lvl, due <= t, 72)}</div>
+      <div><strong style="font-size:1.3rem">${esc(w.he)}</strong></div>
+      <div class="small muted">רמה ${lvl} מתוך 5 · ${due <= t ? "צמא! מחכה בחזרה היומית 💧" : due === dayStr(1) ? "יחזור לחזרה מחר" : `יחזור לחזרה ב-${fmtDate(due)}`}${w.caught ? " · 🎣 נתפס בעולם" : ""}</div>
+      <div class="row">${tts.ok ? `<button class="btn" id="gSay">🔊 להקשיב</button>` : ""}${w.caught ? "" : `<button class="btn" id="gCatch">🎣 תפסתי אותה בעולם!</button>`}</div>
+      <button class="btn primary block" id="gOk">סגירה</button></div>`;
+    document.body.appendChild(back);
+    back.onclick = e => { if (e.target === back) back.remove(); };
+    const gs = $("#gSay"); if (gs) gs.onclick = () => speak(w.word);
+    const gc = $("#gCatch"); if (gc) gc.onclick = () => { back.remove(); catchWord(w, () => render()); };
+    $("#gOk").onclick = () => back.remove(); $("#gOk").focus();
+  });
 };
 
 /* ---------- confetti ---------- */
